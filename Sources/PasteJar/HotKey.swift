@@ -13,13 +13,8 @@ struct Shortcut: Equatable {
         self.modifiers = modifiers.intersection(Self.relevantModifiers)
     }
 
-    /// I modificatori da tenere premuti per "incolla al rilascio": lo Shift da solo non basta.
-    var releaseModifiers: NSEvent.ModifierFlags {
-        modifiers.subtracting(.shift)
-    }
-
     var isValid: Bool {
-        !releaseModifiers.isEmpty
+        !modifiers.subtracting(.shift).isEmpty
     }
 
     var carbonModifiers: Int {

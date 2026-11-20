@@ -28,13 +28,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         monitor.onCapture = { [weak self] item in self?.store.add(item) }
         monitor.start()
 
-        picker.onPaste = { [weak self] item in self?.paste(item) }
+        picker.onPaste = { [weak self] items, plainText in self?.paste(items, plainText: plainText) }
 
         hotKeys = HotKeyManager(shortcut: Preferences.shortcut) { [unowned self] in
-            self.picker.showOrAdvance(
-                pasteOnRelease: Preferences.pasteOnRelease,
-                releaseModifiers: self.hotKeys.shortcut.releaseModifiers
-            )
+            self.picker.showOrAdvance()
         }
         if !hotKeys.isRegistered {
             let alert = NSAlert()
@@ -55,12 +52,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return false
     }
 
-    private func paste(_ items: [ClipItem]) {
+    private func paste(_ items: [ClipItem], plainText: Bool) {
         guard let first = items.first else { return }
         let separator = Preferences.multiPasteSeparator.value
         if items.count == 1 {
             store.promote(first.id)
-            runPasteSteps([{ first.write(to: $0) }])
+            runPasteSteps([{ first.write(to: $0, plainText: plainText) }])
         } else if items.allSatisfy({ $0.kind == .text }) {
             let text = items.compactMap(\.text).joined(separator: separator)
             runPasteSteps([{ Self.write(text: text, to: $0) }])
@@ -74,11 +71,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             var steps: [(NSPasteboard) -> Void] = []
             for (index, item) in items.enumerated() {
                 if index > 0, !separator.isEmpty { steps.append { Self.write(text: separator, to: $0) } }
-                steps.append { item.write(to: $0) }
+                steps.append { item.write(to: $0, plainText: plainText) }
             }
             runPasteSteps(steps)
         } else {
-            runPasteSteps([{ first.write(to: $0) }])
+            runPasteSteps([{ first.write(to: $0, plainText: plainText) }])
         }
     }
 

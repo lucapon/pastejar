@@ -9,8 +9,7 @@ final class PickerModel: ObservableObject {
     @Published var selected = 0
     @Published var session = 0
     @Published var canAutoPaste = true
-    @Published var pasteOnRelease = false
-    @Published var releaseLabel = "⌘"
+    @Published var plainTextByDefault = false
     @Published var marked: [UUID] = []
     @Published var notice: Notice?
     @Published var hoveredID: UUID?
@@ -143,14 +142,13 @@ final class PickerPanel: NSPanel {
 
 @MainActor
 final class PickerController {
-    var onPaste: (([ClipItem]) -> Void)?
+    var onPaste: (([ClipItem], _ plainText: Bool) -> Void)?
 
     private let store: HistoryStore
     private let model = PickerModel()
     private let panel = PickerPanel(size: NSSize(width: 800, height: 480))
     private var keyMonitor: Any?
     private var shiftHeldSinceOpen = false
-    private var releaseModifiers: NSEvent.ModifierFlags = [.command]
 
     private static let digitKeyCodes: [UInt16: Int] = [
         18: 1, 19: 2, 20: 3, 21: 4, 23: 5, 22: 6, 26: 7, 28: 8, 25: 9,
@@ -180,21 +178,19 @@ final class PickerController {
         panel.onResignKey = { [weak self] in self?.hide() }
     }
 
-    func showOrAdvance(pasteOnRelease: Bool, releaseModifiers: NSEvent.ModifierFlags) {
+    func showOrAdvance() {
         if panel.isVisible {
             move(by: 1)
         } else {
-            show(pasteOnRelease: pasteOnRelease, releaseModifiers: releaseModifiers)
+            show()
         }
     }
 
-    func show(pasteOnRelease: Bool = false, releaseModifiers: NSEvent.ModifierFlags = []) {
+    func show() {
         model.reset(items: store.items)
         model.session += 1
         model.canAutoPaste = Paster.isTrusted
-        model.pasteOnRelease = pasteOnRelease && !releaseModifiers.isEmpty
-        model.releaseLabel = Shortcut.symbols(for: releaseModifiers)
-        self.releaseModifiers = releaseModifiers
+        model.plainTextByDefault = Preferences.pastePlainText
         shiftHeldSinceOpen = NSEvent.modifierFlags.contains(.shift)
 
         center(on: Self.screenUnderMouse())
@@ -204,22 +200,18 @@ final class PickerController {
             keyMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .flagsChanged]) { [weak self] event in
                 guard let self, self.panel.isKeyWindow else { return event }
                 if event.type == .flagsChanged {
-                    self.handleFlagsChanged(event.modifierFlags)
+                    if !event.modifierFlags.contains(.shift) {
+                        self.shiftHeldSinceOpen = false
+                    }
                     return event
                 }
                 self.handle(event)
                 return nil
             }
         }
-
-        // I modificatori possono essere già stati rilasciati prima che il pannello diventasse key.
-        if model.pasteOnRelease {
-            handleFlagsChanged(NSEvent.modifierFlags)
-        }
     }
 
     func hide() {
-        model.pasteOnRelease = false
         if let keyMonitor {
             NSEvent.removeMonitor(keyMonitor)
             self.keyMonitor = nil
@@ -242,7 +234,7 @@ final class PickerController {
         case kVK_PageUp: move(by: -5, wrap: false)
         case kVK_Home: model.select(0)
         case kVK_End: model.select(model.items.count - 1)
-        case kVK_Return, kVK_ANSI_KeypadEnter: pasteSelected()
+        case kVK_Return, kVK_ANSI_KeypadEnter: pasteSelected(toggleFormatting: extendsSelection(event))
         case kVK_Tab: if let item = model.current { model.toggleMark(item.id) }
         case kVK_Escape:
             if model.query.isEmpty { hide() } else { model.query = "" }
@@ -279,21 +271,9 @@ final class PickerController {
         model.query = query
     }
 
-    // Lo Shift ancora premuto dalla scorciatoia di apertura non conta come modificatore (né per ⇧↑↓ né per ⇧⌘S).
+    // Lo Shift ancora premuto dalla scorciatoia di apertura non conta come modificatore (né per ⇧↑↓, ⇧⏎ o ⇧⌘S).
     private func extendsSelection(_ event: NSEvent) -> Bool {
         event.modifierFlags.contains(.shift) && !shiftHeldSinceOpen
-    }
-
-    private func handleFlagsChanged(_ flags: NSEvent.ModifierFlags) {
-        if !flags.contains(.shift) {
-            shiftHeldSinceOpen = false
-        }
-        guard model.pasteOnRelease, flags.intersection(releaseModifiers).isEmpty else { return }
-        if model.current != nil {
-            pasteSelected()
-        } else {
-            hide()
-        }
     }
 
     private func move(by delta: Int, wrap: Bool = true) {
@@ -304,14 +284,14 @@ final class PickerController {
         model.selected = wrap ? ((target % count) + count) % count : min(max(target, 0), count - 1)
     }
 
-    private func pasteSelected() {
+    private func pasteSelected(toggleFormatting: Bool = false) {
         let items = model.itemsToPaste
-        if !items.isEmpty { paste(items) }
+        if !items.isEmpty { paste(items, toggleFormatting: toggleFormatting) }
     }
 
-    private func paste(_ items: [ClipItem]) {
+    private func paste(_ items: [ClipItem], toggleFormatting: Bool = false) {
         hide()
-        onPaste?(items)
+        onPaste?(items, Preferences.pastePlainText != toggleFormatting)
     }
 
     private func save(_ item: ClipItem, askLocation: Bool) {
@@ -325,8 +305,6 @@ final class PickerController {
         }
         do {
             let url = try ImageSaver.saveToDefaultFolder(item)
-            // Dopo un salvataggio rilasciare i modificatori non deve anche incollare.
-            model.pasteOnRelease = false
             showNotice(.init(text: "Salvata in \((url.path as NSString).abbreviatingWithTildeInPath)", url: url))
         } catch {
             showNotice(.init(text: error.localizedDescription, isError: true))

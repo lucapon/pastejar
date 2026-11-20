@@ -26,7 +26,7 @@ enum MultiPasteSeparator: String, CaseIterable, Identifiable {
 
 enum Preferences {
     enum Key {
-        static let pasteOnRelease = "pasteOnRelease"
+        static let pastePlainText = "pastePlainText"
         static let historyLimit = "historyLimit"
         static let multiPasteSeparator = "multiPasteSeparator"
         static let imageFolder = "imageFolder"
@@ -43,7 +43,7 @@ enum Preferences {
 
     static func registerDefaults() {
         UserDefaults.standard.register(defaults: [
-            Key.pasteOnRelease: false,
+            Key.pastePlainText: false,
             Key.historyLimit: 50,
             Key.multiPasteSeparator: MultiPasteSeparator.newline.rawValue,
             Key.imageFolder: defaultImageFolder.path,
@@ -53,8 +53,8 @@ enum Preferences {
         ])
     }
 
-    static var pasteOnRelease: Bool {
-        UserDefaults.standard.bool(forKey: Key.pasteOnRelease)
+    static var pastePlainText: Bool {
+        UserDefaults.standard.bool(forKey: Key.pastePlainText)
     }
 
     static var historyLimit: Int {

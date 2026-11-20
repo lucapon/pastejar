@@ -141,8 +141,12 @@ struct ClipItem: Identifiable {
         )
     }
 
-    func write(to pasteboard: NSPasteboard) {
+    func write(to pasteboard: NSPasteboard, plainText: Bool = false) {
         pasteboard.clearContents()
+        if plainText, kind == .text, let text {
+            pasteboard.setString(text, forType: .string)
+            return
+        }
         let items = representations.map { entries in
             let item = NSPasteboardItem()
             for entry in entries {

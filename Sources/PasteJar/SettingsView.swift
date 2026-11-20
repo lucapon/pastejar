@@ -126,15 +126,11 @@ final class SettingsModel: ObservableObject {
 struct SettingsView: View {
     @ObservedObject var model: SettingsModel
 
-    @AppStorage(Preferences.Key.pasteOnRelease) private var pasteOnRelease = false
+    @AppStorage(Preferences.Key.pastePlainText) private var pastePlainText = false
     @AppStorage(Preferences.Key.historyLimit) private var historyLimit = 50
     @AppStorage(Preferences.Key.multiPasteSeparator) private var separator = MultiPasteSeparator.newline
     @AppStorage(Preferences.Key.imageFolder) private var imageFolderPath = Preferences.defaultImageFolder.path
     @AppStorage(Preferences.Key.imageFormat) private var imageFormat = ImageFormat.png
-
-    private var releaseSymbols: String {
-        Shortcut.symbols(for: model.shortcut.releaseModifiers)
-    }
 
     private let refresh = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
@@ -165,13 +161,6 @@ struct SettingsView: View {
                 }
             }
 
-            Section("Popup") {
-                Toggle(isOn: $pasteOnRelease) {
-                    Text("Incolla al rilascio di \(releaseSymbols)")
-                    Text("Tieni premuto \(releaseSymbols), scegli con le frecce e rilascia per incollare, come con ⌘Tab. Se è disattivato si incolla con ⏎.")
-                }
-            }
-
             Section {
                 Picker("Elementi da conservare", selection: $historyLimit) {
                     ForEach(Preferences.historyLimitOptions, id: \.self) { Text("\($0)").tag($0) }
@@ -191,8 +180,14 @@ struct SettingsView: View {
                     .foregroundStyle(.secondary)
             }
 
-            Section("Incolla multiplo") {
-                Picker("Separatore tra gli elementi", selection: $separator) {
+            Section("Incolla") {
+                Toggle(isOn: $pastePlainText) {
+                    Text("Incolla sempre come testo semplice")
+                    Text(pastePlainText
+                        ? "Font, colori e link vengono rimossi. Nel popup ⇧⏎ incolla con la formattazione originale."
+                        : "Nel popup ⇧⏎ incolla senza formattazione: niente font, colori o link.")
+                }
+                Picker("Separatore nell'incolla multiplo", selection: $separator) {
                     ForEach(MultiPasteSeparator.allCases) { Text($0.title).tag($0) }
                 }
             }

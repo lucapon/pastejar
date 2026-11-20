@@ -143,11 +143,8 @@ struct PickerView: View {
                     .controlSize(.small)
                 }
             } else if model.canAutoPaste {
-                if model.pasteOnRelease {
-                    Hint(keys: "rilascia \(model.releaseLabel)", label: "incolla")
-                } else {
-                    Hint(keys: "⏎", label: "incolla")
-                }
+                Hint(keys: "⏎", label: "incolla")
+                Hint(keys: "⇧⏎", label: model.plainTextByDefault ? "con formattazione" : "testo semplice")
                 Hint(keys: "⇥ / ⇧↑↓", label: "seleziona più")
                 Hint(keys: "⌘P", label: "fissa")
                 Hint(keys: "⌘1–9", label: "rapido")

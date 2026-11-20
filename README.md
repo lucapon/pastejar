@@ -7,7 +7,7 @@ App per la barra dei menu di macOS che conserva la cronologia degli appunti.
 - **⇧⌘V** (modificabile nelle impostazioni) apre il popup con l'anteprima di ciò che stai per incollare.
 - **Scrivi** per cercare (maiuscole e accenti non contano); **esc** svuota la ricerca, poi chiude.
 - **↑ / ↓** (o ripremendo la scorciatoia) ti sposti tra gli elementi, **⏎** incolla, **⌘1–9** incolla direttamente l'elemento n.
-- Con l'opzione **Incolla al rilascio** funziona come ⌘Tab: tieni premuti i modificatori della scorciatoia, scegli e rilasciali per incollare.
+- **⇧⏎** incolla il testo senza formattazione (niente font, colori o link). Se nelle impostazioni hai scelto di incollare sempre come testo semplice, ⇧⏎ fa il contrario e mantiene la formattazione.
 - **⇥** (o **⌘-clic**, o **⇧↑↓**) aggiunge/toglie l'elemento dalla selezione multipla, **⌘A** seleziona/deseleziona tutti quelli visibili: incollandoli vengono uniti nell'ordine in cui li hai scelti (testi con il separatore scelto nelle impostazioni, file insieme, contenuti misti uno dopo l'altro).
 - **⌘P** (o clic sulla puntina a destra della riga) fissa/sblocca l'elemento: i fissati stanno in cima, non vengono mai cancellati (né dal limite né da "Svuota") e restano salvati anche dopo la chiusura dell'app.
 - **⌘⌫** rimuove l'elemento.
@@ -21,7 +21,7 @@ Dall'icona nella barra in alto → **Impostazioni…** (⌘,), oppure riaprendo 
 
 - scorciatoia per aprire il popup (deve contenere ⌘, ⌥ o ⌃)
 - apertura al login
-- incolla al rilascio dei modificatori
+- incolla sempre come testo semplice
 - numero di elementi da conservare (20–500, predefinito 50) e svuotamento della cronologia
 - separatore usato quando incolli più elementi (a capo, riga vuota, spazio, nessuno)
 - cartella (predefinita `~/Pictures/PasteJar`) e formato (PNG/JPEG) per il salvataggio delle immagini
