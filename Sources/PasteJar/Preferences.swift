@@ -34,6 +34,7 @@ enum Preferences {
         static let shortcutKeyCode = "shortcutKeyCode"
         static let shortcutModifiers = "shortcutModifiers"
         static let excludedApps = "excludedApps"
+        static let capturePaused = "capturePaused"
     }
 
     static let defaultImageFolder = FileManager.default
@@ -86,6 +87,11 @@ enum Preferences {
 
     static var imageFormat: ImageFormat {
         UserDefaults.standard.string(forKey: Key.imageFormat).flatMap(ImageFormat.init(rawValue:)) ?? .png
+    }
+
+    static var capturePaused: Bool {
+        get { UserDefaults.standard.bool(forKey: Key.capturePaused) }
+        set { UserDefaults.standard.set(newValue, forKey: Key.capturePaused) }
     }
 
     static var excludedApps: [String] {

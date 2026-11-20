@@ -13,6 +13,8 @@ App per la barra dei menu di macOS che conserva la cronologia degli appunti.
 - **⌘⌫** rimuove l'elemento.
 - Con un'immagine selezionata: **⌘S** la salva nella cartella scelta nelle impostazioni, **⇧⌘S** ti chiede dove salvarla.
 
+Dal menu dell'icona nella barra in alto puoi **sospendere e riprendere la registrazione**: mentre è sospesa l'icona appare attenuata e ciò che copi non viene salvato (lo stato resta anche dopo un riavvio).
+
 La cronologia resta solo in memoria e si perde quando chiudi l'app (tranne gli elementi fissati, salvati in `~/Library/Application Support/PasteJar/pinned.plist`). Non vengono salvate le password copiate dai password manager.
 
 ## Impostazioni

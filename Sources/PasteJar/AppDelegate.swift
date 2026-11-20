@@ -105,6 +105,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         item.button?.image = Self.statusIcon()
         item.button?.setAccessibilityLabel("PasteJar")
+        item.button?.appearsDisabled = Preferences.capturePaused
         let menu = NSMenu()
         menu.delegate = self
         item.menu = menu
@@ -117,6 +118,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(NSMenuItem(
             title: "Mostra cronologia (\(hotKeys.shortcut.displayString))",
             action: #selector(showPicker), keyEquivalent: ""
+        ))
+        menu.addItem(NSMenuItem(
+            title: Preferences.capturePaused ? "Riprendi la registrazione" : "Sospendi la registrazione",
+            action: #selector(toggleCapture), keyEquivalent: ""
         ))
         menu.addItem(NSMenuItem(title: "Svuota cronologia (\(store.recent.count))", action: #selector(clearHistory), keyEquivalent: ""))
         menu.addItem(.separator())
@@ -159,6 +164,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func showPicker() {
         DispatchQueue.main.async { self.picker.show() }
+    }
+
+    @objc private func toggleCapture() {
+        Preferences.capturePaused.toggle()
+        statusItem?.button?.appearsDisabled = Preferences.capturePaused
     }
 
     @objc private func clearHistory() {
