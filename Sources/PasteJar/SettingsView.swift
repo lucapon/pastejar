@@ -251,6 +251,7 @@ struct SettingsView: View {
             }
             .navigationSplitViewColumnWidth(180)
             .toolbar(removing: .sidebarToggle)
+            .safeAreaInset(edge: .bottom) { VersionView() }
         } detail: {
             let pane = model.pane ?? .general
             Group {
@@ -478,6 +479,21 @@ struct ImageSettingsView: View {
             }
         }
         .settingsPage(model)
+    }
+}
+
+private struct VersionView: View {
+    private var version: String {
+        "Versione \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "–")"
+    }
+
+    var body: some View {
+        Text(version)
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .textSelection(.enabled)
+            .frame(maxWidth: .infinity)
+            .padding(.bottom, 12)
     }
 }
 

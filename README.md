@@ -33,6 +33,8 @@ Dall'icona nella barra in alto → **Impostazioni…** (⌘,), oppure riaprendo 
 ./build.sh install  # la copia in ~/Applications e la avvia
 ```
 
+La versione si trova in `Resources/Info.plist` (`CFBundleShortVersionString`) e le novità di ogni versione in `CHANGELOG.md`. La versione è mostrata in fondo alla barra laterale delle impostazioni.
+
 L'icona (`Resources/AppIcon.icns`) è disegnata da `scripts/make-icon.swift`: per rigenerarla dopo una modifica lancia `swift scripts/make-icon.swift`.
 
 Per incollare in automatico serve il permesso **Accessibilità** (Impostazioni di Sistema → Privacy e sicurezza → Accessibilità). Senza permesso l'elemento viene solo copiato negli appunti e lo incolli tu con ⌘V.
