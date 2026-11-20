@@ -17,15 +17,12 @@ La cronologia resta solo in memoria e si perde quando chiudi l'app (tranne gli e
 
 ## Impostazioni
 
-Dall'icona nella barra in alto → **Impostazioni…** (⌘,), oppure riaprendo l'app mentre è già avviata:
+Dall'icona nella barra in alto → **Impostazioni…** (⌘,), oppure riaprendo l'app mentre è già avviata. Sono divise in sezioni, elencate nella barra laterale:
 
-- scorciatoia per aprire il popup (deve contenere ⌘, ⌥ o ⌃)
-- apertura al login
-- incolla sempre come testo semplice
-- numero di elementi da conservare (20–500, predefinito 50) e svuotamento della cronologia
-- separatore usato quando incolli più elementi (a capo, riga vuota, spazio, nessuno)
-- cartella (predefinita `~/Pictures/PasteJar`) e formato (PNG/JPEG) per il salvataggio delle immagini
-- stato del permesso Accessibilità
+- **Generale**: apertura al login, scorciatoia per aprire il popup (deve contenere ⌘, ⌥ o ⌃), stato del permesso Accessibilità
+- **Cronologia**: numero di elementi da conservare (20–500, predefinito 50), svuotamento della cronologia, app escluse (ciò che copi mentre sono in primo piano non viene salvato)
+- **Incolla**: incolla sempre come testo semplice, separatore usato quando incolli più elementi (a capo, riga vuota, spazio, nessuno)
+- **Immagini**: cartella (predefinita `~/Pictures/PasteJar`) e formato (PNG/JPEG) per il salvataggio
 
 ## Build
 

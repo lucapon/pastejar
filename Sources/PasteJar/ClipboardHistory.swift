@@ -153,6 +153,7 @@ final class ClipboardMonitor {
         guard changeCount != lastChangeCount else { return }
         lastChangeCount = changeCount
         let source = NSWorkspace.shared.frontmostApplication
+        if let bundleID = source?.bundleIdentifier, Preferences.excludedApps.contains(bundleID) { return }
         if let item = ClipItem.capture(from: pasteboard, source: source) {
             onCapture?(item)
         }

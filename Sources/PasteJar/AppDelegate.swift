@@ -8,11 +8,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem?
     private var hotKeys: HotKeyManager!
     private lazy var settings = SettingsWindowController { [unowned self] in
-        SettingsView(model: SettingsModel(
+        SettingsModel(
             hotKeys: self.hotKeys,
             historyCount: { [unowned self] in self.store.recent.count },
             onClearHistory: { [unowned self] in self.store.clear() }
-        ))
+        )
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
