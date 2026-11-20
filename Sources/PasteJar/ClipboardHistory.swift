@@ -42,6 +42,10 @@ final class HistoryStore {
         recent.removeAll()
     }
 
+    func removeItems(usedBefore cutoff: Date) {
+        recent.removeAll { $0.date < cutoff }
+    }
+
     func togglePin(_ id: UUID) {
         if let index = pinned.firstIndex(where: { $0.id == id }) {
             var item = pinned.remove(at: index)

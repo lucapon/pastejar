@@ -7,6 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private lazy var picker = PickerController(store: store)
     private var statusItem: NSStatusItem?
     private var hotKeys: HotKeyManager!
+    private var expiryTimer: Timer?
     private lazy var settings = SettingsWindowController { [unowned self] in
         SettingsModel(
             hotKeys: self.hotKeys,
@@ -20,9 +21,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             forName: UserDefaults.didChangeNotification, object: nil, queue: .main
         ) { [weak self] _ in
             MainActor.assumeIsolated {
-                guard let self, self.store.limit != Preferences.historyLimit else { return }
-                self.store.limit = Preferences.historyLimit
+                guard let self else { return }
+                if self.store.limit != Preferences.historyLimit {
+                    self.store.limit = Preferences.historyLimit
+                }
+                self.removeExpiredItems()
             }
+        }
+
+        DistributedNotificationCenter.default().addObserver(
+            forName: NSNotification.Name("com.apple.screenIsLocked"), object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated {
+                if Preferences.clearOnLock { self?.store.clear() }
+            }
+        }
+
+        removeExpiredItems()
+        expiryTimer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.removeExpiredItems() }
         }
 
         monitor.onCapture = { [weak self] item in self?.store.add(item) }
@@ -50,6 +67,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         settings.show()
         return false
+    }
+
+    private func removeExpiredItems() {
+        if let cutoff = Preferences.expiryCutoff {
+            store.removeItems(usedBefore: cutoff)
+        }
     }
 
     private func paste(_ items: [ClipItem], plainText: Bool) {

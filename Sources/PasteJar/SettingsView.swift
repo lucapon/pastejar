@@ -335,6 +335,9 @@ struct GeneralSettingsView: View {
 struct HistorySettingsView: View {
     @ObservedObject var model: SettingsModel
     @AppStorage(Preferences.Key.historyLimit) private var historyLimit = 50
+    @AppStorage(Preferences.Key.expiryEnabled) private var expiryEnabled = false
+    @AppStorage(Preferences.Key.expiryInterval) private var expiryInterval = ExpiryInterval.day
+    @AppStorage(Preferences.Key.clearOnLock) private var clearOnLock = false
 
     private let refresh = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
@@ -353,6 +356,19 @@ struct HistorySettingsView: View {
                 }
             } footer: {
                 Footnote("La cronologia resta solo in memoria e si cancella quando chiudi l'app. Gli elementi fissati (⌘P nel popup) non vengono mai cancellati e restano salvati anche dopo la chiusura.")
+            }
+
+            Section {
+                Toggle("Elimina gli elementi vecchi", isOn: $expiryEnabled)
+                Picker("Dopo", selection: $expiryInterval) {
+                    ForEach(ExpiryInterval.allCases) { Text($0.title).tag($0) }
+                }
+                .disabled(!expiryEnabled)
+                Toggle("Svuota quando blocchi il Mac", isOn: $clearOnLock)
+            } header: {
+                Text("Pulizia automatica")
+            } footer: {
+                Footnote("Un elemento scade se non lo copi né lo incolli per il tempo scelto. Gli elementi fissati non vengono mai eliminati.")
             }
 
             Section {

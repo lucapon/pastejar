@@ -24,6 +24,28 @@ enum MultiPasteSeparator: String, CaseIterable, Identifiable {
     }
 }
 
+enum ExpiryInterval: Int, CaseIterable, Identifiable {
+    case hour = 3600
+    case twelveHours = 43_200
+    case day = 86_400
+    case threeDays = 259_200
+    case week = 604_800
+    case month = 2_592_000
+
+    var id: Int { rawValue }
+
+    var title: String {
+        switch self {
+        case .hour: "1 ora"
+        case .twelveHours: "12 ore"
+        case .day: "1 giorno"
+        case .threeDays: "3 giorni"
+        case .week: "1 settimana"
+        case .month: "30 giorni"
+        }
+    }
+}
+
 enum Preferences {
     enum Key {
         static let pastePlainText = "pastePlainText"
@@ -35,6 +57,9 @@ enum Preferences {
         static let shortcutModifiers = "shortcutModifiers"
         static let excludedApps = "excludedApps"
         static let capturePaused = "capturePaused"
+        static let expiryEnabled = "expiryEnabled"
+        static let expiryInterval = "expiryInterval"
+        static let clearOnLock = "clearOnLock"
     }
 
     static let defaultImageFolder = FileManager.default
@@ -47,6 +72,9 @@ enum Preferences {
         UserDefaults.standard.register(defaults: [
             Key.pastePlainText: false,
             Key.historyLimit: 50,
+            Key.expiryEnabled: false,
+            Key.expiryInterval: ExpiryInterval.day.rawValue,
+            Key.clearOnLock: false,
             Key.multiPasteSeparator: MultiPasteSeparator.newline.rawValue,
             Key.imageFolder: defaultImageFolder.path,
             Key.imageFormat: ImageFormat.png.rawValue,
@@ -87,6 +115,17 @@ enum Preferences {
 
     static var imageFormat: ImageFormat {
         UserDefaults.standard.string(forKey: Key.imageFormat).flatMap(ImageFormat.init(rawValue:)) ?? .png
+    }
+
+    /// Gli elementi non fissati usati l'ultima volta prima di questa data vanno eliminati.
+    static var expiryCutoff: Date? {
+        guard UserDefaults.standard.bool(forKey: Key.expiryEnabled) else { return nil }
+        let interval = ExpiryInterval(rawValue: UserDefaults.standard.integer(forKey: Key.expiryInterval)) ?? .day
+        return Date().addingTimeInterval(-TimeInterval(interval.rawValue))
+    }
+
+    static var clearOnLock: Bool {
+        UserDefaults.standard.bool(forKey: Key.clearOnLock)
     }
 
     static var capturePaused: Bool {
