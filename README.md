@@ -53,26 +53,53 @@ Open them from the menu bar icon → **Settings…** (⌘,), or by launching the
 - Items marked as concealed or transient (such as passwords from password managers) are never recorded, and neither is anything copied while an excluded app is in front.
 - PasteJar makes no network connections.
 
-## Requirements
+## Install
 
-- macOS 14 or later
-- Xcode or the Command Line Tools (Swift 5.10+) to build it
+1. Download `PasteJar-<version>.zip` from the [latest release](https://github.com/LucaPon/pastejar/releases/latest) and unzip it.
+2. Move **PasteJar.app** to your Applications folder.
+3. Open it. The first time, macOS blocks it because the app isn't notarized by Apple (that requires a paid developer account), and shows a message saying it can't verify the app. Click **Done**, then:
+   - open **System Settings → Privacy & Security**, scroll down to the Security section and click **Open Anyway** next to the message about PasteJar;
+   - confirm with **Open Anyway** and your password.
 
-## Build and install
+   Alternatively, remove the quarantine flag from the Terminal and open the app normally:
+
+   ```sh
+   xattr -dr com.apple.quarantine /Applications/PasteJar.app
+   ```
+
+   You only need to do this once.
+4. Grant the **Accessibility** permission when asked (System Settings → Privacy & Security → Accessibility). PasteJar needs it to paste into the app you're working in. Without it, the chosen item is only copied to the clipboard and you paste it yourself with ⌘V.
+
+PasteJar runs on macOS 14 or later, on both Apple silicon and Intel Macs. It lives in the menu bar and has no Dock icon.
+
+## Build from source
+
+You need Xcode or the Command Line Tools (Swift 5.10+).
 
 ```sh
-./build.sh          # builds build/PasteJar.app
-./build.sh install  # copies it to ~/Applications and launches it
+./build.sh                # builds build/PasteJar.app for this Mac
+UNIVERSAL=1 ./build.sh    # builds it for both Apple silicon and Intel
+./build.sh install        # copies it to ~/Applications and launches it
 ```
 
-To paste automatically PasteJar needs the **Accessibility** permission (System Settings → Privacy & Security → Accessibility). Without it, the chosen item is only copied to the clipboard and you paste it yourself with ⌘V.
-
-The app is signed ad hoc with a designated requirement tied to its bundle identifier (`com.local.PasteJar`), so the permission keeps working after a rebuild. If you granted it to an earlier build and it doesn't work, reset it with `tccutil reset Accessibility com.local.PasteJar` and grant it again. You can also sign with your own certificate: `CODESIGN_IDENTITY="Certificate name" ./build.sh install`.
+The app is signed ad hoc with a designated requirement tied to its bundle identifier (`com.local.PasteJar`), so the Accessibility permission keeps working after a rebuild. If you granted it to an earlier build and it doesn't work, reset it with `tccutil reset Accessibility com.local.PasteJar` and grant it again. You can also sign with your own certificate: `CODESIGN_IDENTITY="Certificate name" ./build.sh install`.
 
 ## Development
 
 - The version lives in `Resources/Info.plist` (`CFBundleShortVersionString`) and is shown at the bottom of the settings sidebar. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 - The app icon (`Resources/AppIcon.icns`) is drawn by `scripts/make-icon.swift`. Regenerate it with `swift scripts/make-icon.swift`.
+
+### Releasing a new version
+
+1. Update `CFBundleShortVersionString` in `Resources/Info.plist` and add a `## <version>` section to `CHANGELOG.md`.
+2. Commit, then tag and push the tag:
+
+   ```sh
+   git tag v1.1.0
+   git push origin v1.1.0
+   ```
+
+The [Release workflow](.github/workflows/release.yml) checks that the tag matches the version in `Info.plist`, builds a universal app, zips it and publishes a GitHub release with the changelog entry as release notes.
 
 ## License
 

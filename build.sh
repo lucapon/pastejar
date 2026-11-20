@@ -2,8 +2,12 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-swift build -c release
-BIN="$(swift build -c release --show-bin-path)/PasteJar"
+SWIFT_FLAGS=(-c release)
+if [[ -n "${UNIVERSAL:-}" ]]; then
+    SWIFT_FLAGS+=(--arch arm64 --arch x86_64)
+fi
+swift build "${SWIFT_FLAGS[@]}"
+BIN="$(swift build "${SWIFT_FLAGS[@]}" --show-bin-path)/PasteJar"
 
 APP="build/PasteJar.app"
 rm -rf "$APP"
