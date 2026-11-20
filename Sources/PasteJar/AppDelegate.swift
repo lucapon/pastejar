@@ -159,26 +159,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private static func statusIcon() -> NSImage {
         let image = NSImage(size: NSSize(width: 18, height: 18), flipped: false) { _ in
-            let scale: CGFloat = 16 / 636
+            let scale = 16 / JarIcon.bounds.height
             let transform = NSAffineTransform()
-            transform.translateX(by: 9 - 512 * scale, yBy: 1 - 172 * scale)
+            transform.translateX(by: 9 - JarIcon.bounds.midX * scale, yBy: 1 - JarIcon.bounds.minY * scale)
             transform.scale(by: scale)
             transform.concat()
-
-            NSColor.black.set()
-            NSBezierPath(roundedRect: NSRect(x: 322, y: 712, width: 380, height: 96), xRadius: 30, yRadius: 30).fill()
-            let jar = NSBezierPath(roundedRect: NSRect(x: 282, y: 200, width: 460, height: 500), xRadius: 80, yRadius: 80)
-            jar.lineWidth = 56
-            jar.stroke()
-            NSBezierPath(roundedRect: NSRect(x: 372, y: 310, width: 280, height: 280), xRadius: 52, yRadius: 52).fill()
-
-            NSGraphicsContext.current?.compositingOperation = .destinationOut
-            let symbol = NSAttributedString(string: "⌘", attributes: [
-                .font: NSFont.systemFont(ofSize: 230, weight: .bold),
-                .foregroundColor: NSColor.black,
-            ])
-            let size = symbol.size()
-            symbol.draw(at: NSPoint(x: 512 - size.width / 2, y: 448 - size.height / 2))
+            JarIcon.draw(ink: .black)
             return true
         }
         image.isTemplate = true

@@ -18,19 +18,38 @@ func drawIcon() {
     let squircle = rounded(NSRect(x: 100, y: 100, width: 824, height: 824), 185)
     NSGradient(starting: color(0x2C2C2E), ending: color(0x0E0E10))!.draw(in: squircle, angle: -90)
 
-    NSColor.white.set()
-    rounded(NSRect(x: 322, y: 712, width: 380, height: 96), 30).fill()
+    drawJar(ink: .white)
+}
+
+/// Same shape as JarIcon.draw(ink:) in Sources/PasteJar/JarIcon.swift (menu bar icon): keep the two in sync.
+func drawJar(ink: NSColor) {
+    let context = NSGraphicsContext.current!.cgContext
+    let lid = NSRect(x: 322, y: 712, width: 380, height: 104)
+    context.beginTransparencyLayer(auxiliaryInfo: nil)
+    ink.setFill()
+    rounded(lid, 30).fill()
+    NSGraphicsContext.current?.compositingOperation = .destinationOut
+    for index in 0..<5 {
+        rounded(NSRect(x: lid.minX + 50 + CGFloat(index) * 64, y: lid.minY + 22, width: 24, height: lid.height - 44), 12).fill()
+    }
+    context.endTransparencyLayer()
+
+    ink.setStroke()
     let jar = rounded(NSRect(x: 282, y: 200, width: 460, height: 500), 80)
     jar.lineWidth = 56
     jar.stroke()
-    rounded(NSRect(x: 382, y: 320, width: 260, height: 260), 48).fill()
 
-    let symbol = NSAttributedString(string: "⌘", attributes: [
-        .font: NSFont.systemFont(ofSize: 200, weight: .bold),
-        .foregroundColor: color(0x1A1A1C),
-    ])
-    let size = symbol.size()
-    symbol.draw(at: NSPoint(x: 512 - size.width / 2, y: 448 - size.height / 2))
+    let layers: [(alpha: CGFloat, width: CGFloat, angle: CGFloat)] = [(1, 280, -4), (0.55, 280, 4), (0.25, 280, -3)]
+    for (index, layer) in layers.enumerated() {
+        NSGraphicsContext.saveGraphicsState()
+        let transform = NSAffineTransform()
+        transform.translateX(by: 512, yBy: 318 + CGFloat(index) * 110)
+        transform.rotate(byDegrees: layer.angle)
+        transform.concat()
+        ink.withAlphaComponent(layer.alpha).setFill()
+        rounded(NSRect(x: -layer.width / 2, y: -40, width: layer.width, height: 80), 33).fill()
+        NSGraphicsContext.restoreGraphicsState()
+    }
 }
 
 func png(size: Int) -> Data {
