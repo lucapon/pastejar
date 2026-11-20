@@ -2,12 +2,12 @@
 
 ## 1.0.0
 
-- Cronologia degli appunti con popup (⇧⌘V, scorciatoia modificabile), anteprima, ricerca e incolla rapido ⌘1–9
-- Selezione multipla con ⇥, ⌘-clic e ⇧↑↓
-- Elementi fissati, salvati anche dopo la chiusura
-- Salvataggio delle immagini copiate (⌘S / ⇧⌘S)
-- Incolla come testo semplice (⇧⏎ o sempre, dalle impostazioni)
-- App escluse
-- Sospensione e ripresa della registrazione dal menu in alto
-- Pulizia automatica: scadenza degli elementi e svuotamento al blocco del Mac
-- Impostazioni con barra laterale
+- Clipboard history popup (⇧⌘V, customizable shortcut) with preview, search and ⌘1–9 quick paste
+- Multiple selection with ⇥, ⌘-click and ⇧↑↓
+- Pinned items, kept after the app quits
+- Saving copied images (⌘S / ⇧⌘S)
+- Plain text paste (⇧⏎, or always from the settings)
+- Excluded apps
+- Pause and resume recording from the menu bar
+- Automatic cleanup: item expiry and clearing the history when the Mac is locked
+- Settings with a sidebar
