@@ -160,7 +160,7 @@ struct ClipItem: Identifiable {
     func matches(_ query: String) -> Bool {
         let fields: [String?] = [
             text,
-            kind == .image ? "Immagine" : nil,
+            kind == .image ? "Image" : nil,
             sourceAppName,
         ] + fileURLs.map(\.lastPathComponent)
         return fields.contains { field in
@@ -177,12 +177,12 @@ struct ClipItem: Identifiable {
                 .first { !$0.isEmpty }
             return String((firstLine ?? "").prefix(120))
         case .image:
-            if let size = pixelSize { return "Immagine \(Int(size.width))×\(Int(size.height))" }
-            return "Immagine"
+            if let size = pixelSize { return "Image \(Int(size.width))×\(Int(size.height))" }
+            return "Image"
         case .files:
-            return fileURLs.count == 1 ? fileURLs[0].lastPathComponent : "\(fileURLs.count) file"
+            return fileURLs.count == 1 ? fileURLs[0].lastPathComponent : "\(fileURLs.count) files"
         case .other:
-            return "Contenuto non testuale"
+            return "Non-text content"
         }
     }
 
@@ -197,12 +197,12 @@ struct ClipItem: Identifiable {
         case .text:
             let text = text ?? ""
             let lines = text.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline).count
-            return "\(text.count) caratteri · \(lines) \(lines == 1 ? "riga" : "righe")"
+            return "\(text.count) characters · \(lines) \(lines == 1 ? "line" : "lines")"
         case .image:
             if let size = pixelSize { return "\(Int(size.width)) × \(Int(size.height)) px" }
             return ""
         case .files:
-            return fileURLs.count == 1 ? "1 file" : "\(fileURLs.count) file"
+            return fileURLs.count == 1 ? "1 file" : "\(fileURLs.count) files"
         case .other:
             return representations.first?.first?.type.rawValue ?? ""
         }

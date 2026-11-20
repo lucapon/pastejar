@@ -44,7 +44,7 @@ final class PickerModel: ObservableObject {
         return marked.compactMap { id in allItems.first { $0.id == id } }
     }
 
-    /// Il popup si apre sull'ultimo elemento copiato, non sui fissati.
+    /// The popup opens on the latest copied item, not on the pinned ones.
     private var initialSelection: Int {
         items.firstIndex { !$0.isPinned } ?? 0
     }
@@ -271,7 +271,7 @@ final class PickerController {
         model.query = query
     }
 
-    // Lo Shift ancora premuto dalla scorciatoia di apertura non conta come modificatore (né per ⇧↑↓, ⇧⏎ o ⇧⌘S).
+    // Shift still held from the opening shortcut doesn't count as a modifier (for ⇧↑↓, ⇧⏎ or ⇧⌘S).
     private func extendsSelection(_ event: NSEvent) -> Bool {
         event.modifierFlags.contains(.shift) && !shiftHeldSinceOpen
     }
@@ -305,7 +305,7 @@ final class PickerController {
         }
         do {
             let url = try ImageSaver.saveToDefaultFolder(item)
-            showNotice(.init(text: "Salvata in \((url.path as NSString).abbreviatingWithTildeInPath)", url: url))
+            showNotice(.init(text: "Saved to \((url.path as NSString).abbreviatingWithTildeInPath)", url: url))
         } catch {
             showNotice(.init(text: error.localizedDescription, isError: true))
         }

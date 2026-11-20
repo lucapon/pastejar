@@ -52,8 +52,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         if !hotKeys.isRegistered {
             let alert = NSAlert()
-            alert.messageText = "Impossibile registrare \(hotKeys.shortcut.displayString)"
-            alert.informativeText = "Un'altra app sta già usando questa scorciatoia. Puoi sceglierne un'altra nelle impostazioni."
+            alert.messageText = "Couldn't register \(hotKeys.shortcut.displayString)"
+            alert.informativeText = "Another app is already using this shortcut. You can choose a different one in Settings."
             alert.runModal()
         }
 
@@ -112,7 +112,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             Paster.sendPasteShortcut()
             let remaining = Array(steps.dropFirst())
             guard !remaining.isEmpty else { return }
-            // L'app di destinazione legge gli appunti in modo asincrono: serve una pausa prima di sovrascriverli.
+            // The target app reads the clipboard asynchronously, so wait before overwriting it.
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
                 self.runPasteSteps(remaining, delay: 0)
             }
@@ -139,18 +139,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.removeAllItems()
 
         menu.addItem(NSMenuItem(
-            title: "Mostra cronologia (\(hotKeys.shortcut.displayString))",
+            title: "Show History (\(hotKeys.shortcut.displayString))",
             action: #selector(showPicker), keyEquivalent: ""
         ))
         menu.addItem(NSMenuItem(
-            title: Preferences.capturePaused ? "Riprendi la registrazione" : "Sospendi la registrazione",
+            title: Preferences.capturePaused ? "Resume Recording" : "Pause Recording",
             action: #selector(toggleCapture), keyEquivalent: ""
         ))
-        menu.addItem(NSMenuItem(title: "Svuota cronologia (\(store.recent.count))", action: #selector(clearHistory), keyEquivalent: ""))
+        menu.addItem(NSMenuItem(title: "Clear History (\(store.recent.count))", action: #selector(clearHistory), keyEquivalent: ""))
         menu.addItem(.separator())
-        menu.addItem(NSMenuItem(title: "Impostazioni…", action: #selector(showSettings), keyEquivalent: ","))
+        menu.addItem(NSMenuItem(title: "Settings…", action: #selector(showSettings), keyEquivalent: ","))
         menu.addItem(.separator())
-        menu.addItem(NSMenuItem(title: "Esci da PasteJar", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+        menu.addItem(NSMenuItem(title: "Quit PasteJar", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
 
         for item in menu.items where item.action != #selector(NSApplication.terminate(_:)) {
             item.target = self

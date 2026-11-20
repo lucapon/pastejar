@@ -128,7 +128,7 @@ struct PinnedStorage {
             )
             try data.write(to: url, options: .atomic)
         } catch {
-            NSLog("PasteJar: impossibile salvare gli elementi fissati: \(error)")
+            NSLog("PasteJar: couldn't save pinned items: \(error)")
         }
     }
 }

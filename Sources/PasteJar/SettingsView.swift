@@ -36,10 +36,10 @@ enum SettingsPane: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .general: "Generale"
-        case .history: "Cronologia"
-        case .paste: "Incolla"
-        case .images: "Immagini"
+        case .general: "General"
+        case .history: "History"
+        case .paste: "Paste"
+        case .images: "Images"
         }
     }
 
@@ -82,7 +82,7 @@ final class SettingsModel: ObservableObject {
         guard !isRecording else { return }
         shortcutError = nil
         isRecording = true
-        // Altrimenti premere la scorciatoia attuale aprirebbe il popup invece di registrarla.
+        // Otherwise pressing the current shortcut would open the popup instead of recording it.
         hotKeys.suspend()
         recordingMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             self?.record(event)
@@ -106,7 +106,7 @@ final class SettingsModel: ObservableObject {
             return
         }
         guard shortcut.isValid else {
-            shortcutError = "La scorciatoia deve contenere almeno ⌘, ⌥ o ⌃."
+            shortcutError = "The shortcut must include ⌘, ⌥ or ⌃."
             return
         }
         stopRecording()
@@ -127,7 +127,7 @@ final class SettingsModel: ObservableObject {
             shortcut = newShortcut
             shortcutError = nil
         } else {
-            shortcutError = "\(newShortcut.displayString) è già usata da un'altra app."
+            shortcutError = "\(newShortcut.displayString) is already used by another app."
         }
     }
 
@@ -147,8 +147,8 @@ final class SettingsModel: ObservableObject {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.canCreateDirectories = true
-        panel.prompt = "Scegli"
-        panel.message = "Scegli la cartella in cui salvare le immagini copiate"
+        panel.prompt = "Choose"
+        panel.message = "Choose the folder where copied images are saved"
         panel.directoryURL = Preferences.imageFolder
         if panel.runModal() == .OK, let url = panel.url {
             Preferences.imageFolder = url
@@ -189,8 +189,8 @@ final class SettingsModel: ObservableObject {
         panel.directoryURL = URL(fileURLWithPath: "/Applications")
         panel.allowedContentTypes = [.application]
         panel.allowsMultipleSelection = true
-        panel.prompt = "Escludi"
-        panel.message = "Scegli le app da cui non salvare ciò che copi"
+        panel.prompt = "Exclude"
+        panel.message = "Choose the apps whose copies shouldn't be saved"
         if panel.runModal() == .OK {
             exclude(panel.urls.compactMap { Bundle(url: $0)?.bundleIdentifier })
         }
@@ -276,43 +276,43 @@ struct GeneralSettingsView: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Apri PasteJar al login", isOn: Binding(get: { model.launchAtLogin }, set: model.setLaunchAtLogin))
+                Toggle("Open PasteJar at login", isOn: Binding(get: { model.launchAtLogin }, set: model.setLaunchAtLogin))
                 LabeledContent {
                     HStack {
                         if model.isRecording {
-                            Text("Premi la nuova combinazione…")
+                            Text("Press the new shortcut…")
                                 .foregroundStyle(Color.accentColor)
-                            Button("Annulla", action: model.cancelRecording)
+                            Button("Cancel", action: model.cancelRecording)
                         } else {
                             Text(model.shortcut.displayString)
                                 .font(.system(.body, design: .rounded).weight(.semibold))
-                            Button("Cambia…", action: model.startRecording)
+                            Button("Change…", action: model.startRecording)
                             if model.shortcut != .defaultValue {
-                                Button("Ripristina", action: model.resetShortcut)
+                                Button("Reset", action: model.resetShortcut)
                             }
                         }
                     }
                 } label: {
-                    Text("Scorciatoia")
-                    Text(model.shortcutError ?? "Apre il popup con la cronologia.")
+                    Text("Shortcut")
+                    Text(model.shortcutError ?? "Opens the history popup.")
                         .foregroundStyle(model.shortcutError == nil ? Color.secondary : Color.red)
                 }
             }
 
-            Section("Permessi") {
+            Section("Permissions") {
                 LabeledContent {
                     if model.isTrusted {
-                        Label("Concesso", systemImage: "checkmark.circle.fill")
+                        Label("Granted", systemImage: "checkmark.circle.fill")
                             .foregroundStyle(.green)
                     } else {
-                        Button("Concedi…") {
+                        Button("Grant…") {
                             Paster.requestTrust()
                             Paster.openAccessibilitySettings()
                         }
                     }
                 } label: {
-                    Text("Accessibilità")
-                    Text("Serve per incollare in automatico nell'app in cui stai scrivendo.")
+                    Text("Accessibility")
+                    Text("Needed to paste automatically into the app you're typing in.")
                 }
             }
         }
@@ -322,7 +322,7 @@ struct GeneralSettingsView: View {
         }
         .onReceive(refresh) { _ in model.reload() }
         .alert(
-            "Impossibile modificare l'apertura al login",
+            "Couldn't change the login item",
             isPresented: Binding(get: { model.errorMessage != nil }, set: { if !$0 { model.errorMessage = nil } }),
             presenting: model.errorMessage
         ) { _ in
@@ -345,36 +345,36 @@ struct HistorySettingsView: View {
     var body: some View {
         Form {
             Section {
-                Picker("Elementi da conservare", selection: $historyLimit) {
+                Picker("Items to keep", selection: $historyLimit) {
                     ForEach(Preferences.historyLimitOptions, id: \.self) { Text("\($0)").tag($0) }
                 }
-                LabeledContent("Elementi salvati") {
+                LabeledContent("Saved items") {
                     HStack {
                         Text("\(model.count)").monospacedDigit()
-                        Button("Svuota", action: model.clearHistory)
+                        Button("Clear", action: model.clearHistory)
                             .disabled(model.count == 0)
                     }
                 }
             } footer: {
-                Footnote("La cronologia resta solo in memoria e si cancella quando chiudi l'app. Gli elementi fissati (⌘P nel popup) non vengono mai cancellati e restano salvati anche dopo la chiusura.")
+                Footnote("The history is kept in memory only and is cleared when the app quits. Pinned items (⌘P in the popup) are never deleted and are kept after the app quits.")
             }
 
             Section {
-                Toggle("Elimina gli elementi vecchi", isOn: $expiryEnabled)
-                Picker("Dopo", selection: $expiryInterval) {
+                Toggle("Delete old items", isOn: $expiryEnabled)
+                Picker("After", selection: $expiryInterval) {
                     ForEach(ExpiryInterval.allCases) { Text($0.title).tag($0) }
                 }
                 .disabled(!expiryEnabled)
-                Toggle("Svuota quando blocchi il Mac", isOn: $clearOnLock)
+                Toggle("Clear when the Mac is locked", isOn: $clearOnLock)
             } header: {
-                Text("Pulizia automatica")
+                Text("Automatic Cleanup")
             } footer: {
-                Footnote("Un elemento scade se non lo copi né lo incolli per il tempo scelto. Gli elementi fissati non vengono mai eliminati.")
+                Footnote("An item expires if you don't copy or paste it for the chosen time. Pinned items are never deleted.")
             }
 
             Section {
                 if model.excludedApps.isEmpty {
-                    Text("Nessuna app esclusa")
+                    Text("No excluded apps")
                         .foregroundStyle(.secondary)
                 }
                 ForEach(model.excludedApps) { app in
@@ -389,10 +389,10 @@ struct HistorySettingsView: View {
                                 .foregroundStyle(.secondary)
                         }
                         .buttonStyle(.plain)
-                        .help("Togli dalle app escluse")
+                        .help("Remove from excluded apps")
                     }
                 }
-                Menu("Aggiungi app…") {
+                Menu("Add App…") {
                     ForEach(model.runningAppsToExclude) { app in
                         Button {
                             model.exclude([app.bundleID])
@@ -405,13 +405,13 @@ struct HistorySettingsView: View {
                         }
                     }
                     Divider()
-                    Button("Altra app…", action: model.chooseAppsToExclude)
+                    Button("Other App…", action: model.chooseAppsToExclude)
                 }
                 .fixedSize()
             } header: {
-                Text("App escluse")
+                Text("Excluded Apps")
             } footer: {
-                Footnote("Ciò che copi mentre una di queste app è in primo piano non viene salvato. Le password dei password manager sono già escluse.")
+                Footnote("Anything you copy while one of these apps is in front isn't saved. Passwords from password managers are always excluded.")
             }
         }
         .settingsPage(model)
@@ -428,20 +428,20 @@ struct PasteSettingsView: View {
         Form {
             Section {
                 Toggle(isOn: $pastePlainText) {
-                    Text("Incolla sempre come testo semplice")
+                    Text("Always paste as plain text")
                     Text(pastePlainText
-                        ? "Font, colori e link vengono rimossi. Nel popup ⇧⏎ incolla con la formattazione originale."
-                        : "Nel popup ⇧⏎ incolla senza formattazione: niente font, colori o link.")
+                        ? "Fonts, colors and links are removed. In the popup, ⇧⏎ pastes with the original formatting."
+                        : "In the popup, ⇧⏎ pastes without formatting: no fonts, colors or links.")
                 }
             }
             Section {
-                Picker("Separatore", selection: $separator) {
+                Picker("Separator", selection: $separator) {
                     ForEach(MultiPasteSeparator.allCases) { Text($0.title).tag($0) }
                 }
             } header: {
-                Text("Incolla multiplo")
+                Text("Multiple Items")
             } footer: {
-                Footnote("Usato tra i testi quando ne incolli più di uno insieme (⇥ o ⇧↑↓ nel popup).")
+                Footnote("Used between texts when you paste several at once (⇥ or ⇧↑↓ in the popup).")
             }
         }
         .settingsPage(model)
@@ -456,26 +456,26 @@ struct ImageSettingsView: View {
     var body: some View {
         Form {
             Section {
-                LabeledContent("Cartella") {
+                LabeledContent("Folder") {
                     HStack {
                         Text((imageFolderPath as NSString).abbreviatingWithTildeInPath)
                             .lineLimit(1)
                             .truncationMode(.middle)
                             .foregroundStyle(.secondary)
-                        Button("Scegli…", action: model.chooseImageFolder)
+                        Button("Choose…", action: model.chooseImageFolder)
                         Button {
                             model.revealImageFolder()
                         } label: {
                             Image(systemName: "folder")
                         }
-                        .help("Apri nel Finder")
+                        .help("Open in Finder")
                     }
                 }
-                Picker("Formato", selection: $imageFormat) {
+                Picker("Format", selection: $imageFormat) {
                     ForEach(ImageFormat.allCases) { Text($0.title).tag($0) }
                 }
             } footer: {
-                Footnote("Nel popup, con un'immagine selezionata: ⌘S la salva qui, ⇧⌘S ti chiede dove salvarla.")
+                Footnote("In the popup, with an image selected: ⌘S saves it here, ⇧⌘S asks where to save it.")
             }
         }
         .settingsPage(model)
@@ -484,7 +484,7 @@ struct ImageSettingsView: View {
 
 private struct VersionView: View {
     private var version: String {
-        "Versione \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "–")"
+        "Version \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "–")"
     }
 
     var body: some View {
@@ -532,7 +532,7 @@ final class SettingsWindowController {
     func show() {
         if window == nil {
             let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(model: makeModel())))
-            window.title = "Impostazioni PasteJar"
+            window.title = "PasteJar Settings"
             window.styleMask = [.titled, .closable, .fullSizeContentView]
             window.toolbar = NSToolbar()
             window.toolbarStyle = .unified
@@ -540,7 +540,7 @@ final class SettingsWindowController {
             window.center()
             self.window = window
         }
-        // Un'app accessory non viene portata davanti con l'attivazione cooperativa di NSApp.activate().
+        // An accessory app isn't brought to the front by the cooperative activation of NSApp.activate().
         NSApp.activate(ignoringOtherApps: true)
         window?.makeKeyAndOrderFront(nil)
         window?.orderFrontRegardless()

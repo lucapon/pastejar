@@ -7,10 +7,10 @@ enum MultiPasteSeparator: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .newline: "A capo"
-        case .blankLine: "Riga vuota"
-        case .space: "Spazio"
-        case .none: "Nessuno"
+        case .newline: "New line"
+        case .blankLine: "Blank line"
+        case .space: "Space"
+        case .none: "None"
         }
     }
 
@@ -36,12 +36,12 @@ enum ExpiryInterval: Int, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .hour: "1 ora"
-        case .twelveHours: "12 ore"
-        case .day: "1 giorno"
-        case .threeDays: "3 giorni"
-        case .week: "1 settimana"
-        case .month: "30 giorni"
+        case .hour: "1 hour"
+        case .twelveHours: "12 hours"
+        case .day: "1 day"
+        case .threeDays: "3 days"
+        case .week: "1 week"
+        case .month: "30 days"
         }
     }
 }
@@ -117,7 +117,7 @@ enum Preferences {
         UserDefaults.standard.string(forKey: Key.imageFormat).flatMap(ImageFormat.init(rawValue:)) ?? .png
     }
 
-    /// Gli elementi non fissati usati l'ultima volta prima di questa data vanno eliminati.
+    /// Unpinned items last used before this date should be deleted.
     static var expiryCutoff: Date? {
         guard UserDefaults.standard.bool(forKey: Key.expiryEnabled) else { return nil }
         let interval = ExpiryInterval(rawValue: UserDefaults.standard.integer(forKey: Key.expiryInterval)) ?? .day

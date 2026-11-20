@@ -1,4 +1,4 @@
-// Genera Resources/AppIcon.icns: swift scripts/make-icon.swift
+// Generates Resources/AppIcon.icns: swift scripts/make-icon.swift
 import AppKit
 
 func color(_ hex: UInt32, _ alpha: CGFloat = 1) -> NSColor {
@@ -66,4 +66,4 @@ iconutil.arguments = ["-c", "icns", iconset.path, "-o", root.appendingPathCompon
 try iconutil.run()
 iconutil.waitUntilExit()
 try? FileManager.default.removeItem(at: iconset)
-print(iconutil.terminationStatus == 0 ? "Creata Resources/AppIcon.icns" : "iconutil fallito")
+print(iconutil.terminationStatus == 0 ? "Created Resources/AppIcon.icns" : "iconutil failed")

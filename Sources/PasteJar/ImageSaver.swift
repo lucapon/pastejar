@@ -39,8 +39,8 @@ enum ImageSaverError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .notAnImage: "L'elemento selezionato non è un'immagine."
-        case .conversionFailed: "Impossibile convertire l'immagine nel formato scelto."
+        case .notAnImage: "The selected item is not an image."
+        case .conversionFailed: "Couldn't convert the image to the chosen format."
         }
     }
 }
@@ -48,7 +48,7 @@ enum ImageSaverError: LocalizedError {
 enum ImageSaver {
     private static let fileNameFormatter: DateFormatter = {
         let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd 'alle' HH.mm.ss"
+        formatter.dateFormat = "yyyy-MM-dd 'at' HH.mm.ss"
         return formatter
     }()
 
@@ -69,7 +69,7 @@ enum ImageSaver {
     }
 
     static func suggestedFileName(for item: ClipItem, format: ImageFormat) -> String {
-        "Immagine \(fileNameFormatter.string(from: item.date)).\(format.fileExtension)"
+        "Image \(fileNameFormatter.string(from: item.date)).\(format.fileExtension)"
     }
 
     static func saveToDefaultFolder(_ item: ClipItem) throws -> URL {

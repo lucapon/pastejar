@@ -3,10 +3,10 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleDevelopmentRegion</key>
-    <string>it</string>
+    <string>en</string>
     <key>CFBundleLocalizations</key>
     <array>
-        <string>it</string>
+        <string>en</string>
     </array>
     <key>CFBundleExecutable</key>
     <string>PasteJar</string>

@@ -2,8 +2,6 @@
 
 A lightweight clipboard history manager for the macOS menu bar. Press **⇧⌘V**, pick anything you copied earlier from a popup with a live preview, and paste it straight into the app you're working in.
 
-> The app's interface is currently in Italian.
-
 ![The PasteJar popup](docs/popup.png)
 
 ## Features
@@ -40,7 +38,7 @@ From the menu bar icon you can **pause and resume recording**: while paused, the
 
 ## Settings
 
-Open them from the menu bar icon → **Impostazioni…** (⌘,), or by launching the app again while it's running.
+Open them from the menu bar icon → **Settings…** (⌘,), or by launching the app again while it's running.
 
 ![PasteJar settings](docs/settings.png)
 

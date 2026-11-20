@@ -16,8 +16,8 @@ BUNDLE_ID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" Resources/Inf
 if [[ -n "${CODESIGN_IDENTITY:-}" ]]; then
     codesign --force --sign "$CODESIGN_IDENTITY" "$APP"
 else
-    # Con la firma ad-hoc il requisito predefinito è il cdhash, che cambia a ogni build
-    # e fa perdere il permesso Accessibilità: lo leghiamo invece al bundle identifier.
+    # With ad hoc signing the default requirement is the cdhash, which changes on every build
+    # and drops the Accessibility permission: tie it to the bundle identifier instead.
     codesign --force --sign - -r="designated => identifier \"$BUNDLE_ID\"" "$APP"
 fi
 
@@ -27,7 +27,7 @@ if [[ "${1:-}" == "install" ]]; then
     rm -rf "$HOME/Applications/PasteJar.app"
     cp -R "$APP" "$HOME/Applications/"
     open "$HOME/Applications/PasteJar.app"
-    echo "Installata in ~/Applications/PasteJar.app"
+    echo "Installed to ~/Applications/PasteJar.app"
 else
-    echo "App creata in $APP"
+    echo "Built $APP"
 fi

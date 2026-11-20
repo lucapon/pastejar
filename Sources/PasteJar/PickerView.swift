@@ -23,9 +23,9 @@ struct PickerView: View {
                 }
             } else if model.query.isEmpty {
                 ContentUnavailableView(
-                    "Nessun elemento copiato",
+                    "Nothing Copied Yet",
                     systemImage: "doc.on.clipboard",
-                    description: Text("Copia qualcosa con ⌘C e lo ritroverai qui.")
+                    description: Text("Copy something with ⌘C and you'll find it here.")
                 )
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
@@ -51,14 +51,14 @@ struct PickerView: View {
                     .fill(Color.accentColor)
                     .frame(width: 2, height: 18)
                 if model.query.isEmpty {
-                    Text("Scrivi per cercare…")
+                    Text("Type to search…")
                         .foregroundStyle(.tertiary)
                         .padding(.leading, 3)
                 }
             }
             Spacer()
             if !model.query.isEmpty {
-                Text(model.items.count == 1 ? "1 risultato" : "\(model.items.count) risultati")
+                Text(model.items.count == 1 ? "1 result" : "\(model.items.count) results")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -123,8 +123,8 @@ struct PickerView: View {
     private func sectionHeader(at index: Int) -> String? {
         guard model.hasPinnedItems else { return nil }
         let item = model.items[index]
-        if index == 0 { return "Fissati" }
-        return !item.isPinned && model.items[index - 1].isPinned ? "Recenti" : nil
+        if index == 0 { return "Pinned" }
+        return !item.isPinned && model.items[index - 1].isPinned ? "Recent" : nil
     }
 
     private var footer: some View {
@@ -137,34 +137,34 @@ struct PickerView: View {
                 }
                 .foregroundStyle(notice.isError ? .red : .green)
                 if let url = notice.url {
-                    Button("Mostra nel Finder") {
+                    Button("Show in Finder") {
                         NSWorkspace.shared.activateFileViewerSelecting([url])
                     }
                     .controlSize(.small)
                 }
             } else if model.canAutoPaste {
-                Hint(keys: "⏎", label: "incolla")
-                Hint(keys: "⇧⏎", label: model.plainTextByDefault ? "con formattazione" : "testo semplice")
-                Hint(keys: "⇥ / ⇧↑↓", label: "seleziona più")
-                Hint(keys: "⌘P", label: "fissa")
-                Hint(keys: "⌘1–9", label: "rapido")
-                Hint(keys: "⌘⌫", label: "rimuovi")
-                Hint(keys: "esc", label: model.query.isEmpty ? "chiudi" : "annulla ricerca")
+                Hint(keys: "⏎", label: "paste")
+                Hint(keys: "⇧⏎", label: model.plainTextByDefault ? "with formatting" : "plain text")
+                Hint(keys: "⇥ / ⇧↑↓", label: "select multiple")
+                Hint(keys: "⌘P", label: "pin")
+                Hint(keys: "⌘1–9", label: "quick paste")
+                Hint(keys: "⌘⌫", label: "remove")
+                Hint(keys: "esc", label: model.query.isEmpty ? "close" : "clear search")
             } else {
                 Label(
-                    "Senza il permesso Accessibilità l'elemento viene solo copiato: poi premi ⌘V",
+                    "Without the Accessibility permission the item is only copied: then press ⌘V",
                     systemImage: "exclamationmark.triangle"
                 )
                 .foregroundStyle(.orange)
             }
             Spacer()
             if !model.marked.isEmpty {
-                Text(model.marked.count == 1 ? "1 selezionato" : "\(model.marked.count) selezionati")
+                Text("\(model.marked.count) selected")
                     .fontWeight(.semibold)
                     .foregroundStyle(Color.accentColor)
             }
             if !model.items.isEmpty {
-                Text("\(model.selected + 1) di \(model.items.count)")
+                Text("\(model.selected + 1) of \(model.items.count)")
                     .monospacedDigit()
             }
         }
@@ -199,6 +199,8 @@ private struct ClipRow: View {
     let markOrder: Int?
     let onTogglePin: () -> Void
 
+    static let locale = Locale(languageCode: .english, languageRegion: Locale.current.region)
+
     private var showsPin: Bool {
         item.isPinned || isHovered || isSelected
     }
@@ -211,7 +213,7 @@ private struct ClipRow: View {
                 Text(item.title.isEmpty ? " " : item.title)
                     .lineLimit(1)
                     .truncationMode(.tail)
-                Text(item.date, format: .relative(presentation: .named))
+                Text(item.date, format: .relative(presentation: .named).locale(Self.locale))
                     .font(.caption)
                     .foregroundStyle(isSelected ? AnyShapeStyle(.white.opacity(0.8)) : AnyShapeStyle(.secondary))
             }
@@ -238,7 +240,7 @@ private struct ClipRow: View {
             .foregroundStyle(pinStyle)
             .opacity(showsPin ? 1 : 0)
             .allowsHitTesting(showsPin)
-            .help(item.isPinned ? "Sblocca (⌘P)" : "Fissa (⌘P)")
+            .help(item.isPinned ? "Unpin (⌘P)" : "Pin (⌘P)")
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 6)
@@ -304,13 +306,13 @@ private struct PreviewPane: View {
                 if let icon = item.sourceAppIcon {
                     Image(nsImage: icon).resizable().frame(width: 16, height: 16)
                 }
-                Text(item.sourceAppName ?? "App sconosciuta")
+                Text(item.sourceAppName ?? "Unknown app")
                 Spacer()
                 Text(item.details)
-                Button(item.isPinned ? "Sblocca ⌘P" : "Fissa ⌘P", action: onTogglePin)
+                Button(item.isPinned ? "Unpin ⌘P" : "Pin ⌘P", action: onTogglePin)
                 if item.kind == .image {
-                    Button("Salva ⌘S") { onSave(false) }
-                    Button("Salva come… ⇧⌘S") { onSave(true) }
+                    Button("Save ⌘S") { onSave(false) }
+                    Button("Save As… ⇧⌘S") { onSave(true) }
                 }
             }
             .controlSize(.small)
@@ -363,7 +365,7 @@ private struct PreviewPane: View {
         case .other:
             VStack(spacing: 8) {
                 Image(systemName: "questionmark.square.dashed").font(.largeTitle)
-                Text("Anteprima non disponibile")
+                Text("No preview available")
             }
             .foregroundStyle(.secondary)
         }
