@@ -11,3 +11,4 @@
 - Pause and resume recording from the menu bar
 - Automatic cleanup: item expiry and clearing the history when the Mac is locked
 - Settings with a sidebar
+- Checks GitHub once a day for a new version, and shows a download link in the menu and in Settings

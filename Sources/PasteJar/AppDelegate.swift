@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem?
     private var hotKeys: HotKeyManager!
     private var expiryTimer: Timer?
+    private let updates = UpdateChecker.shared
     private lazy var settings = SettingsWindowController { [unowned self] in
         SettingsModel(
             hotKeys: self.hotKeys,
@@ -58,6 +59,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
 
         setupStatusItem()
+        updates.start()
 
         if !Paster.isTrusted {
             Paster.requestTrust()
@@ -138,6 +140,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
 
+        if let release = updates.availableRelease {
+            menu.addItem(NSMenuItem(title: "Download PasteJar \(release.version)…", action: #selector(downloadUpdate), keyEquivalent: ""))
+            menu.addItem(.separator())
+        }
         menu.addItem(NSMenuItem(
             title: "Show History (\(hotKeys.shortcut.displayString))",
             action: #selector(showPicker), keyEquivalent: ""
@@ -149,6 +155,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(NSMenuItem(title: "Clear History (\(store.recent.count))", action: #selector(clearHistory), keyEquivalent: ""))
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: "Settings…", action: #selector(showSettings), keyEquivalent: ","))
+        menu.addItem(NSMenuItem(title: "Check for Updates…", action: #selector(checkForUpdates), keyEquivalent: ""))
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: "Quit PasteJar", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
 
@@ -182,6 +189,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func clearHistory() {
         store.clear()
+    }
+
+    @objc private func downloadUpdate() {
+        updates.download()
+    }
+
+    @objc private func checkForUpdates() {
+        Task {
+            let state = await updates.check()
+            let alert = NSAlert()
+            switch state {
+            case .available(let release):
+                alert.messageText = "PasteJar \(release.version) is available"
+                alert.informativeText = "You have version \(UpdateChecker.currentVersion). Download the new version from GitHub and replace the app in your Applications folder."
+                alert.addButton(withTitle: "Download")
+                alert.addButton(withTitle: "Later")
+            case .upToDate:
+                alert.messageText = "PasteJar is up to date"
+                alert.informativeText = "Version \(UpdateChecker.currentVersion) is the latest version."
+            default:
+                alert.messageText = "Couldn't check for updates"
+                alert.informativeText = "Check your internet connection and try again."
+            }
+            NSApp.activate(ignoringOtherApps: true)
+            if alert.runModal() == .alertFirstButtonReturn, case .available = state {
+                updates.download()
+            }
+        }
     }
 
     @objc private func showSettings() {
