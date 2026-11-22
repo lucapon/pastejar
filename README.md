@@ -76,32 +76,7 @@ PasteJar runs on macOS 14 or later, on both Apple silicon and Intel Macs. It liv
 
 ## Build from source
 
-You need Xcode or the Command Line Tools (Swift 5.10+).
-
-```sh
-./build.sh                # builds build/PasteJar.app for this Mac
-UNIVERSAL=1 ./build.sh    # builds it for both Apple silicon and Intel
-./build.sh install        # copies it to ~/Applications and launches it
-```
-
-The app is signed ad hoc with a designated requirement tied to its bundle identifier (`com.local.PasteJar`), so the Accessibility permission keeps working after a rebuild. If you granted it to an earlier build and it doesn't work, reset it with `tccutil reset Accessibility com.local.PasteJar` and grant it again. You can also sign with your own certificate: `CODESIGN_IDENTITY="Certificate name" ./build.sh install`.
-
-## Development
-
-- The version lives in `Resources/Info.plist` (`CFBundleShortVersionString`) and is shown at the bottom of the settings sidebar. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
-- The app icon (`Resources/AppIcon.icns`) is drawn by `scripts/make-icon.swift`. Regenerate it with `swift scripts/make-icon.swift`.
-
-### Releasing a new version
-
-1. Update `CFBundleShortVersionString` in `Resources/Info.plist` and add a `## <version>` section to `CHANGELOG.md`.
-2. Commit, then tag and push the tag:
-
-   ```sh
-   git tag v1.1.0
-   git push origin v1.1.0
-   ```
-
-The [Release workflow](.github/workflows/release.yml) checks that the tag matches the version in `Info.plist`, builds a universal app, zips it and publishes a GitHub release with the changelog entry as release notes.
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
