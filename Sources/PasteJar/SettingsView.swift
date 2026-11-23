@@ -309,8 +309,7 @@ struct GeneralSettingsView: View {
                             .foregroundStyle(.green)
                     } else {
                         Button("Grant…") {
-                            Paster.requestTrust()
-                            Paster.openAccessibilitySettings()
+                            Paster.grantTrust()
                         }
                     }
                 } label: {

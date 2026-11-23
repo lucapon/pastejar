@@ -10,10 +10,22 @@ enum Paster {
         AXIsProcessTrustedWithOptions(options)
     }
 
-    static func openAccessibilitySettings() {
-        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
+    /// macOS asks with its own dialog only the first time: if none shows up, System Settings opens instead.
+    @MainActor
+    static func grantTrust() {
+        requestTrust()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+            guard !isSystemPromptShown,
+                  let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")
+            else { return }
             NSWorkspace.shared.open(url)
         }
+    }
+
+    /// The permission dialogs belong to universalAccessAuthWarn, which doesn't take the focus away from PasteJar.
+    private static var isSystemPromptShown: Bool {
+        let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
+        return windows.contains { $0[kCGWindowOwnerName as String] as? String == "universalAccessAuthWarn" }
     }
 
     static func sendPasteShortcut() {
