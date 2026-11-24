@@ -1,6 +1,6 @@
 # PasteJar
 
-A lightweight clipboard history manager for the macOS menu bar. Press **⇧⌘V**, pick anything you copied earlier from a popup with a live preview, and paste it straight into the app you're working in.
+A free, open-source clipboard manager for macOS. PasteJar keeps your clipboard history in the menu bar: press **⇧⌘V**, pick anything you copied earlier from a popup with a live preview, and paste it straight into the app you're working in.
 
 ![The PasteJar popup](docs/popup.png)
 
