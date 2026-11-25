@@ -57,6 +57,14 @@ struct ClipItem: Identifiable {
         liveReferenceTypes.contains(type.rawValue) || type.rawValue.hasPrefix("com.microsoft.ole.source.")
     }
 
+    /// Office also adds a PDF picture of copied text, which some apps paste instead of the text.
+    private static func pastedEntries(_ entries: [PasteboardEntry]) -> [PasteboardEntry] {
+        let fromOffice = entries.contains { $0.type.rawValue == "com.microsoft.ObjectLink" }
+        return entries.filter { entry in
+            !isLiveReference(entry.type) && !(fromOffice && entry.type == .pdf)
+        }
+    }
+
     static func capture(from pasteboard: NSPasteboard, source: NSRunningApplication?) -> ClipItem? {
         capture(
             from: pasteboard,
@@ -165,7 +173,7 @@ struct ClipItem: Identifiable {
         }
         let items = representations.map { entries in
             let item = NSPasteboardItem()
-            for entry in entries where !Self.isLiveReference(entry.type) {
+            for entry in Self.pastedEntries(entries) {
                 item.setData(entry.data, forType: entry.type)
             }
             return item
