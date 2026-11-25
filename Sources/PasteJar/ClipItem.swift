@@ -41,6 +41,22 @@ struct ClipItem: Identifiable {
         NSPasteboard.PasteboardType("public.heic"),
     ]
 
+    /// Office adds types that point to a live object or bookmark in the source document. Word pastes from
+    /// those instead of the stored data, so restoring them can paste whatever Word now holds there.
+    private static let liveReferenceTypes: Set<String> = [
+        "com.microsoft.DataObject",
+        "com.microsoft.Embed-Source",
+        "com.microsoft.Hyperlink",
+        "com.microsoft.Link-Source",
+        "com.microsoft.Link-Source-Descriptor",
+        "com.microsoft.Object-Descriptor",
+        "com.microsoft.ObjectLink",
+    ]
+
+    private static func isLiveReference(_ type: NSPasteboard.PasteboardType) -> Bool {
+        liveReferenceTypes.contains(type.rawValue) || type.rawValue.hasPrefix("com.microsoft.ole.source.")
+    }
+
     static func capture(from pasteboard: NSPasteboard, source: NSRunningApplication?) -> ClipItem? {
         capture(
             from: pasteboard,
@@ -149,7 +165,7 @@ struct ClipItem: Identifiable {
         }
         let items = representations.map { entries in
             let item = NSPasteboardItem()
-            for entry in entries {
+            for entry in entries where !Self.isLiveReference(entry.type) {
                 item.setData(entry.data, forType: entry.type)
             }
             return item
