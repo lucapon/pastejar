@@ -18,37 +18,85 @@ func drawIcon() {
     let squircle = rounded(NSRect(x: 100, y: 100, width: 824, height: 824), 185)
     NSGradient(starting: color(0x2C2C2E), ending: color(0x0E0E10))!.draw(in: squircle, angle: -90)
 
-    drawJar(ink: .white)
+    KeycapIcon.draw(ink: .white)
 }
 
-/// Same shape as JarIcon.draw(ink:) in Sources/PasteJar/JarIcon.swift (menu bar icon): keep the two in sync.
-func drawJar(ink: NSColor) {
-    let context = NSGraphicsContext.current!.cgContext
-    let lid = NSRect(x: 322, y: 712, width: 380, height: 104)
-    context.beginTransparencyLayer(auxiliaryInfo: nil)
-    ink.setFill()
-    rounded(lid, 30).fill()
-    NSGraphicsContext.current?.compositingOperation = .destinationOut
-    for index in 0..<5 {
-        rounded(NSRect(x: lid.minX + 50 + CGFloat(index) * 64, y: lid.minY + 22, width: 24, height: lid.height - 44), 12).fill()
-    }
-    context.endTransparencyLayer()
+/// Copy of Sources/PasteJar/KeycapIcon.swift (menu bar icon): keep the two in sync.
+enum KeycapIcon {
+    static let bounds = NSRect(x: 152, y: 282, width: 720, height: 460)
+    static let stroke: CGFloat = 25
 
-    ink.setStroke()
-    let jar = rounded(NSRect(x: 282, y: 200, width: 460, height: 500), 80)
-    jar.lineWidth = 56
-    jar.stroke()
-
-    let layers: [(alpha: CGFloat, width: CGFloat, angle: CGFloat)] = [(1, 280, -4), (0.55, 280, 4), (0.25, 280, -3)]
-    for (index, layer) in layers.enumerated() {
+    static func draw(ink: NSColor) {
+        let context = NSGraphicsContext.current!.cgContext
         NSGraphicsContext.saveGraphicsState()
-        let transform = NSAffineTransform()
-        transform.translateX(by: 512, yBy: 318 + CGFloat(index) * 110)
-        transform.rotate(byDegrees: layer.angle)
-        transform.concat()
-        ink.withAlphaComponent(layer.alpha).setFill()
-        rounded(NSRect(x: -layer.width / 2, y: -40, width: layer.width, height: 80), 33).fill()
+        context.beginTransparencyLayer(auxiliaryInfo: nil)
+        ink.setFill()
+        NSBezierPath(roundedRect: bounds, xRadius: 116, yRadius: 116).fill()
+        NSGraphicsContext.current?.compositingOperation = .destinationOut
+        let face = NSRect(x: bounds.minX + 28, y: bounds.minY + 50, width: bounds.width - 56, height: bounds.height - 78)
+        NSBezierPath(roundedRect: face, xRadius: 99, yRadius: 99).fill()
+        NSGraphicsContext.current?.compositingOperation = .sourceOver
+        ink.setFill()
+        ink.setStroke()
+        command(center: NSPoint(x: 325, y: 534))
+        shift(center: NSPoint(x: 529, y: 534))
+        letterV(center: NSPoint(x: 706, y: 534))
+        context.endTransparencyLayer()
         NSGraphicsContext.restoreGraphicsState()
+    }
+
+    private static func command(center c: NSPoint) {
+        let side: CGFloat = 42, radius: CGFloat = 22.5
+        let reach = side / 2 + radius
+        let path = NSBezierPath()
+        for sign in [-1.0, 1.0] as [CGFloat] {
+            path.move(to: NSPoint(x: c.x + sign * side / 2, y: c.y - reach))
+            path.line(to: NSPoint(x: c.x + sign * side / 2, y: c.y + reach))
+            path.move(to: NSPoint(x: c.x - reach, y: c.y + sign * side / 2))
+            path.line(to: NSPoint(x: c.x + reach, y: c.y + sign * side / 2))
+        }
+        for (dx, dy) in [(1.0, 1.0), (-1.0, 1.0), (-1.0, -1.0), (1.0, -1.0)] as [(CGFloat, CGFloat)] {
+            let loop = NSPoint(x: c.x + dx * reach, y: c.y + dy * reach)
+            let inner = atan2(-dy, -dx) * 180 / .pi
+            path.move(to: NSPoint(x: loop.x + radius * cos((inner + 45) * .pi / 180), y: loop.y + radius * sin((inner + 45) * .pi / 180)))
+            path.appendArc(withCenter: loop, radius: radius, startAngle: inner + 45, endAngle: inner + 315)
+        }
+        path.lineWidth = stroke
+        path.lineCapStyle = .round
+        path.stroke()
+    }
+
+    private static func shift(center c: NSPoint) {
+        let width: CGFloat = 150, height: CGFloat = 131, stem: CGFloat = 64, head: CGFloat = 66
+        let top = c.y + height / 2, bottom = c.y - height / 2, neck = top - head
+        let path = NSBezierPath()
+        path.move(to: NSPoint(x: c.x, y: top))
+        path.line(to: NSPoint(x: c.x + width / 2, y: neck))
+        path.line(to: NSPoint(x: c.x + stem / 2, y: neck))
+        path.line(to: NSPoint(x: c.x + stem / 2, y: bottom))
+        path.line(to: NSPoint(x: c.x - stem / 2, y: bottom))
+        path.line(to: NSPoint(x: c.x - stem / 2, y: neck))
+        path.line(to: NSPoint(x: c.x - width / 2, y: neck))
+        path.close()
+        path.lineWidth = stroke
+        path.lineJoinStyle = .round
+        path.stroke()
+    }
+
+    private static func letterV(center c: NSPoint) {
+        let width: CGFloat = 143, height: CGFloat = 159, arm: CGFloat = 38, base: CGFloat = 44
+        let top = c.y + height / 2, bottom = c.y - height / 2
+        let apex = top - height * (width / 2 - arm) / (width / 2 - base / 2)
+        let path = NSBezierPath()
+        path.move(to: NSPoint(x: c.x - width / 2, y: top))
+        path.line(to: NSPoint(x: c.x - width / 2 + arm, y: top))
+        path.line(to: NSPoint(x: c.x, y: apex))
+        path.line(to: NSPoint(x: c.x + width / 2 - arm, y: top))
+        path.line(to: NSPoint(x: c.x + width / 2, y: top))
+        path.line(to: NSPoint(x: c.x + base / 2, y: bottom))
+        path.line(to: NSPoint(x: c.x - base / 2, y: bottom))
+        path.close()
+        path.fill()
     }
 }
 

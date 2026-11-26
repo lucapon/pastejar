@@ -18,7 +18,7 @@ The app is signed ad hoc with a designated requirement tied to its bundle identi
 
 - `Sources/PasteJar`: the app (AppKit menu bar app with SwiftUI views)
 - `Resources`: `Info.plist` and the app icon
-- `scripts/make-icon.swift`: draws the app icon. Regenerate `Resources/AppIcon.icns` with `swift scripts/make-icon.swift`. The menu bar icon in `Sources/PasteJar/JarIcon.swift` uses the same shape, so keep the two in sync.
+- `scripts/make-icon.swift`: draws the app icon. Regenerate `Resources/AppIcon.icns` with `swift scripts/make-icon.swift`. The menu bar icon in `Sources/PasteJar/KeycapIcon.swift` uses the same drawing, so keep the two in sync.
 
 ## Pull requests
 

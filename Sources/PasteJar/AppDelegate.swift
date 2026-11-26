@@ -127,7 +127,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func setupStatusItem() {
-        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         item.button?.image = Self.statusIcon()
         item.button?.setAccessibilityLabel("PasteJar")
         item.button?.appearsDisabled = Preferences.capturePaused
@@ -165,13 +165,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private static func statusIcon() -> NSImage {
-        let image = NSImage(size: NSSize(width: 18, height: 18), flipped: false) { _ in
-            let scale = 16 / JarIcon.bounds.height
+        let bounds = KeycapIcon.bounds
+        let scale = 14 / bounds.height
+        let width = ceil(bounds.width * scale) + 2
+        let image = NSImage(size: NSSize(width: width, height: 18), flipped: false) { _ in
             let transform = NSAffineTransform()
-            transform.translateX(by: 9 - JarIcon.bounds.midX * scale, yBy: 1 - JarIcon.bounds.minY * scale)
+            transform.translateX(by: width / 2 - bounds.midX * scale, yBy: 9 - bounds.midY * scale)
             transform.scale(by: scale)
             transform.concat()
-            JarIcon.draw(ink: .black)
+            KeycapIcon.draw(ink: .black)
             return true
         }
         image.isTemplate = true
