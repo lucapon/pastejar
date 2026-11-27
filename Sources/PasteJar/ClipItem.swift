@@ -135,7 +135,7 @@ struct ClipItem: Identifiable {
             forClasses: [NSURL.self],
             options: [.urlReadingFileURLsOnly: true]
         ) as? [URL]) ?? []
-        let text = pasteboard.string(forType: .string)
+        var text = pasteboard.string(forType: .string)
         let hasText = !(text?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
         let image = types.contains(where: imageTypes.contains) ? NSImage(pasteboard: pasteboard) : nil
 
@@ -146,6 +146,10 @@ struct ClipItem: Identifiable {
             kind = .text
         } else if image != nil {
             kind = .image
+        } else if let derived = derivedText(from: pasteboard) {
+            text = derived
+            representations[0].append(PasteboardEntry(type: .string, data: Data(derived.utf8)))
+            kind = .text
         } else {
             return nil
         }
@@ -163,6 +167,22 @@ struct ClipItem: Identifiable {
             fingerprint: hasher.finalize().map { String(format: "%02x", $0) }.joined(),
             date: date
         )
+    }
+
+    /// Some apps copy only a link or only HTML: keep their text so the item can be pasted anywhere.
+    private static func derivedText(from pasteboard: NSPasteboard) -> String? {
+        if let url = pasteboard.string(forType: .URL), !url.isEmpty { return url }
+        guard let html = pasteboard.data(forType: .html),
+              let document = try? NSAttributedString(
+                  data: html,
+                  options: [.documentType: NSAttributedString.DocumentType.html, .characterEncoding: String.Encoding.utf8.rawValue],
+                  documentAttributes: nil
+              )
+        else { return nil }
+        let string = document.string
+            .replacingOccurrences(of: "\u{FFFC}", with: "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        return string.isEmpty ? nil : string
     }
 
     func write(to pasteboard: NSPasteboard, plainText: Bool = false) {
