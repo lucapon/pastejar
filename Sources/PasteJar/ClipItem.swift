@@ -41,6 +41,12 @@ struct ClipItem: Identifiable {
         NSPasteboard.PasteboardType("public.heic"),
     ]
 
+    private static let formattedTypes: Set<NSPasteboard.PasteboardType> = [
+        .rtf, .rtfd, .html,
+        NSPasteboard.PasteboardType("com.apple.flat-rtfd"),
+        NSPasteboard.PasteboardType("com.apple.webarchive"),
+    ]
+
     /// Office adds types that point to a live object or bookmark in the source document. Word pastes from
     /// those instead of the stored data, so restoring them can paste whatever Word now holds there.
     private static let liveReferenceTypes: Set<String> = [
@@ -179,10 +185,36 @@ struct ClipItem: Identifiable {
                   documentAttributes: nil
               )
         else { return nil }
-        let string = document.string
+        let string = plainText(of: document)
             .replacingOccurrences(of: "\u{FFFC}", with: "")
             .trimmingCharacters(in: .whitespacesAndNewlines)
         return string.isEmpty ? nil : string
+    }
+
+    /// Like `string`, but with the cells of a table row on one line separated by tabs, as browsers copy them.
+    private static func plainText(of document: NSAttributedString) -> String {
+        let text = document.string as NSString
+        var result = ""
+        var previousCell: (table: ObjectIdentifier, row: Int, column: Int)?
+        text.enumerateSubstrings(in: NSRange(location: 0, length: text.length), options: .byParagraphs) { paragraph, range, _, _ in
+            let style = document.attribute(.paragraphStyle, at: range.location, effectiveRange: nil) as? NSParagraphStyle
+            let cell = style?.textBlocks.last as? NSTextTableBlock
+            let current = cell.map { (table: ObjectIdentifier($0.table), row: $0.startingRow, column: $0.startingColumn) }
+            if !result.isEmpty {
+                if let current, let previousCell, current.table == previousCell.table, current.row == previousCell.row {
+                    result += current.column == previousCell.column ? " " : "\t"
+                } else {
+                    result += "\n"
+                }
+            }
+            result += paragraph ?? ""
+            previousCell = current
+        }
+        return result
+    }
+
+    var hasFormatting: Bool {
+        representations.contains { $0.contains { Self.formattedTypes.contains($0.type) } }
     }
 
     func write(to pasteboard: NSPasteboard, plainText: Bool = false) {

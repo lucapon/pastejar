@@ -83,7 +83,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if items.count == 1 {
             store.promote(first.id)
             runPasteSteps([{ first.write(to: $0, plainText: plainText) }])
-        } else if items.allSatisfy({ $0.kind == .text }) {
+        } else if items.allSatisfy({ $0.kind == .text }),
+                  plainText || !Paster.isTrusted || !items.contains(where: \.hasFormatting) {
             let text = items.compactMap(\.text).joined(separator: separator)
             runPasteSteps([{ Self.write(text: text, to: $0) }])
         } else if items.allSatisfy({ $0.kind == .files }) {
