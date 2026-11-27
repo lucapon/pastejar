@@ -8,7 +8,7 @@ struct PasteboardEntry {
 
 struct ClipItem: Identifiable {
     enum Kind {
-        case text, image, files, other
+        case text, image, files
     }
 
     let id = UUID()
@@ -147,7 +147,7 @@ struct ClipItem: Identifiable {
         } else if image != nil {
             kind = .image
         } else {
-            kind = .other
+            return nil
         }
 
         return ClipItem(
@@ -205,8 +205,6 @@ struct ClipItem: Identifiable {
             return "Image"
         case .files:
             return fileURLs.count == 1 ? fileURLs[0].lastPathComponent : "\(fileURLs.count) files"
-        case .other:
-            return "Non-text content"
         }
     }
 
@@ -227,8 +225,6 @@ struct ClipItem: Identifiable {
             return ""
         case .files:
             return fileURLs.count == 1 ? "1 file" : "\(fileURLs.count) files"
-        case .other:
-            return representations.first?.first?.type.rawValue ?? ""
         }
     }
 

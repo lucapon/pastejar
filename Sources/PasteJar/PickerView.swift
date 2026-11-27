@@ -282,7 +282,7 @@ private struct ClipThumbnail: View {
             if let icon = item.fileIcon {
                 Image(nsImage: icon).resizable().scaledToFit()
             }
-        case .text, .other:
+        case .text:
             if let icon = item.sourceAppIcon {
                 Image(nsImage: icon).resizable().scaledToFit()
             } else {
@@ -362,12 +362,6 @@ private struct PreviewPane: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(16)
             }
-        case .other:
-            VStack(spacing: 8) {
-                Image(systemName: "questionmark.square.dashed").font(.largeTitle)
-                Text("No preview available")
-            }
-            .foregroundStyle(.secondary)
         }
     }
 }
