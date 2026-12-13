@@ -514,8 +514,6 @@ struct UpdatesSettingsView: View {
                     }
                 }
                 Toggle("Check for updates automatically", isOn: $updates.automaticallyChecks)
-            } footer: {
-                Footnote("PasteJar asks GitHub once a day if there's a new version. Nothing else is sent, least of all your clipboard. When you install an update, PasteJar downloads it, checks that it really comes from its developer and restarts with the new version.")
             }
         }
         .settingsPage(model)
