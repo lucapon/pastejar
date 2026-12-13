@@ -45,9 +45,9 @@ jobs:
         run: UNIVERSAL=1 ./build.sh
 
       - name: Package
-        run: ditto -c -k --keepParent build/PasteJar.app "PasteJar-$VERSION.zip"
+        run: scripts/make-dmg.sh build/PasteJar.app "PasteJar-$VERSION.dmg"
 
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" "PasteJar-$VERSION.zip" --title "PasteJar $VERSION" --notes-file notes.md
+        run: gh release create "$GITHUB_REF_NAME" "PasteJar-$VERSION.dmg" --title "PasteJar $VERSION" --notes-file notes.md

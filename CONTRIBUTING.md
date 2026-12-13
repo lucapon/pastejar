@@ -17,8 +17,9 @@ The app is signed ad hoc with a designated requirement tied to its bundle identi
 ## Project layout
 
 - `Sources/PasteJar`: the app (AppKit menu bar app with SwiftUI views)
-- `Resources`: `Info.plist` and the app icon
+- `Resources`: `Info.plist`, the app icon and the disk image background
 - `scripts/make-icon.swift`: draws the app icon. Regenerate `Resources/AppIcon.icns` with `swift scripts/make-icon.swift`. The menu bar icon in `Sources/PasteJar/KeycapIcon.swift` uses the same drawing, so keep the two in sync.
+- `scripts/make-dmg.sh`: packages the app into the disk image published with each release, for example `scripts/make-dmg.sh build/PasteJar.app PasteJar.dmg`. Its background is drawn by `scripts/make-dmg-background.swift`.
 
 ## Pull requests
 

@@ -4,6 +4,25 @@ A free, open-source clipboard manager for macOS. PasteJar keeps your clipboard h
 
 ![The PasteJar popup](docs/popup.png)
 
+## Install
+
+1. Download `PasteJar-<version>.dmg` from the [latest release](https://github.com/LucaPon/pastejar/releases/latest) and open it.
+2. Drag **PasteJar** into the Applications folder.
+3. Open it. The first time, macOS blocks it because the app isn't notarized by Apple (that requires a paid developer account), and shows a message saying it can't verify the app. Click **Done**, then:
+   - open **System Settings → Privacy & Security**, scroll down to the Security section and click **Open Anyway** next to the message about PasteJar;
+   - confirm with **Open Anyway** and your password.
+
+   Alternatively, remove the quarantine flag from the Terminal and open the app normally:
+
+   ```sh
+   xattr -dr com.apple.quarantine /Applications/PasteJar.app
+   ```
+
+   You only need to do this once.
+4. Grant the **Accessibility** permission when asked (System Settings → Privacy & Security → Accessibility). PasteJar needs it to paste into the app you're working in. Without it, the chosen item is only copied to the clipboard and you paste it yourself with ⌘V.
+
+PasteJar runs on macOS 14 or later, on both Apple silicon and Intel Macs. It lives in the menu bar and has no Dock icon.
+
 ## Features
 
 - **Clipboard history** for text, rich text, images and files, with a large preview of the selected item
@@ -54,25 +73,6 @@ Open them from the menu bar icon → **Settings…** (⌘,), or by launching the
 - The history is kept in memory only and is lost when the app quits. Only pinned items are stored on disk, in `~/Library/Application Support/PasteJar/pinned.plist`.
 - Items marked as concealed or transient (such as passwords from password managers) are never recorded, and neither is anything copied while an excluded app is in front.
 - PasteJar connects to the internet only to check for updates: once a day it asks GitHub for the latest release, and nothing else is sent. You can turn this off in Settings → Updates.
-
-## Install
-
-1. Download `PasteJar-<version>.zip` from the [latest release](https://github.com/LucaPon/pastejar/releases/latest) and unzip it.
-2. Move **PasteJar.app** to your Applications folder.
-3. Open it. The first time, macOS blocks it because the app isn't notarized by Apple (that requires a paid developer account), and shows a message saying it can't verify the app. Click **Done**, then:
-   - open **System Settings → Privacy & Security**, scroll down to the Security section and click **Open Anyway** next to the message about PasteJar;
-   - confirm with **Open Anyway** and your password.
-
-   Alternatively, remove the quarantine flag from the Terminal and open the app normally:
-
-   ```sh
-   xattr -dr com.apple.quarantine /Applications/PasteJar.app
-   ```
-
-   You only need to do this once.
-4. Grant the **Accessibility** permission when asked (System Settings → Privacy & Security → Accessibility). PasteJar needs it to paste into the app you're working in. Without it, the chosen item is only copied to the clipboard and you paste it yourself with ⌘V.
-
-PasteJar runs on macOS 14 or later, on both Apple silicon and Intel Macs. It lives in the menu bar and has no Dock icon.
 
 ## Build from source
 
