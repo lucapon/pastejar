@@ -60,7 +60,6 @@ enum Preferences {
         static let expiryEnabled = "expiryEnabled"
         static let expiryInterval = "expiryInterval"
         static let clearOnLock = "clearOnLock"
-        static let checkForUpdates = "checkForUpdates"
     }
 
     static let defaultImageFolder = FileManager.default
@@ -76,7 +75,6 @@ enum Preferences {
             Key.expiryEnabled: false,
             Key.expiryInterval: ExpiryInterval.day.rawValue,
             Key.clearOnLock: false,
-            Key.checkForUpdates: true,
             Key.multiPasteSeparator: MultiPasteSeparator.newline.rawValue,
             Key.imageFolder: defaultImageFolder.path,
             Key.imageFormat: ImageFormat.png.rawValue,
@@ -128,10 +126,6 @@ enum Preferences {
 
     static var clearOnLock: Bool {
         UserDefaults.standard.bool(forKey: Key.clearOnLock)
-    }
-
-    static var checkForUpdates: Bool {
-        UserDefaults.standard.bool(forKey: Key.checkForUpdates)
     }
 
     static var capturePaused: Bool {

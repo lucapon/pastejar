@@ -487,16 +487,13 @@ struct ImageSettingsView: View {
 struct UpdatesSettingsView: View {
     @ObservedObject var model: SettingsModel
     @ObservedObject private var updates = UpdateChecker.shared
-    @AppStorage(Preferences.Key.checkForUpdates) private var checkForUpdates = true
 
     private var status: String {
-        switch updates.state {
-        case .idle: "Version \(UpdateChecker.currentVersion)"
-        case .checking: "Checking for updates…"
-        case .upToDate: "PasteJar \(UpdateChecker.currentVersion) is up to date"
-        case .available(let release): "PasteJar \(release.version) is available"
-        case .failed: "Couldn't check for updates"
-        }
+        if updates.isChecking { return "Checking for updates…" }
+        if let version = updates.availableVersion { return "PasteJar \(version) is available" }
+        if updates.lastCheckFailed { return "Couldn't check for updates" }
+        if updates.lastCheck != nil { return "PasteJar \(UpdateChecker.currentVersion) is up to date" }
+        return "Version \(UpdateChecker.currentVersion)"
     }
 
     var body: some View {
@@ -504,11 +501,11 @@ struct UpdatesSettingsView: View {
             Section {
                 LabeledContent {
                     HStack {
-                        if updates.availableRelease != nil {
-                            Button("Download…", action: updates.download)
+                        if updates.availableVersion != nil {
+                            Button("Install…", action: updates.showUpdate)
                         }
-                        Button("Check Now") { Task { await updates.check() } }
-                            .disabled(updates.state == .checking)
+                        Button("Check Now", action: updates.checkInBackground)
+                            .disabled(updates.isChecking)
                     }
                 } label: {
                     Text(status)
@@ -516,12 +513,9 @@ struct UpdatesSettingsView: View {
                         Text("Last checked \(lastCheck.formatted(.relative(presentation: .named)))")
                     }
                 }
-                Toggle("Check for updates automatically", isOn: $checkForUpdates)
-                    .onChange(of: checkForUpdates) { _, enabled in
-                        if enabled { updates.checkIfDue() }
-                    }
+                Toggle("Check for updates automatically", isOn: $updates.automaticallyChecks)
             } footer: {
-                Footnote("PasteJar asks GitHub once a day if there's a new version. Nothing else is sent, least of all your clipboard. New versions are downloaded from the release page and replace the app in your Applications folder.")
+                Footnote("PasteJar asks GitHub once a day if there's a new version. Nothing else is sent, least of all your clipboard. When you install an update, PasteJar downloads it, checks that it really comes from its developer and restarts with the new version.")
             }
         }
         .settingsPage(model)

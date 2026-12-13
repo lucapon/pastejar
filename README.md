@@ -33,7 +33,7 @@ PasteJar runs on macOS 14 or later, on both Apple silicon and Intel Macs. It liv
 - **Save copied images** to a folder of your choice as PNG or JPEG
 - **Privacy controls**: excluded apps, pause/resume recording from the menu bar, automatic cleanup of old items and clearing the history when you lock your Mac. Passwords copied from password managers are never saved
 - **Customizable shortcut** to open the popup
-- **Update check**: PasteJar tells you when a new version is out, in the menu bar menu and in Settings
+- **Updates**: PasteJar tells you when a new version is out, in the menu bar menu and in Settings, and installs it for you
 
 ## Usage
 
@@ -66,13 +66,13 @@ Open them from the menu bar icon → **Settings…** (⌘,), or by launching the
 - **History**: number of items to keep (20–500, default 50), clear history, automatic cleanup (delete items not used for 1 hour to 30 days, clear when you lock your Mac; off by default, pinned items are never deleted), excluded apps
 - **Paste**: always paste as plain text, separator for multiple items (newline, blank line, space, none)
 - **Images**: folder (default `~/Pictures/PasteJar`) and format (PNG/JPEG) for saved images
-- **Updates**: check for a new version now or once a day
+- **Updates**: check for a new version now, or automatically once a day
 
 ## Privacy
 
 - The history is kept in memory only and is lost when the app quits. Only pinned items are stored on disk, in `~/Library/Application Support/PasteJar/pinned.plist`.
 - Items marked as concealed or transient (such as passwords from password managers) are never recorded, and neither is anything copied while an excluded app is in front.
-- PasteJar connects to the internet only to check for updates: once a day it asks GitHub for the latest release, and nothing else is sent. You can turn this off in Settings → Updates.
+- PasteJar connects to the internet only for updates: once a day it asks GitHub if there's a new version, and nothing else is sent. When you install one, it's downloaded from GitHub and installed only if its signature matches. You can turn off the daily check in Settings → Updates.
 
 ## Build from source
 
@@ -83,3 +83,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 Copyright (C) 2026 LucaPon
 
 PasteJar is free software: you can redistribute it and/or modify it under the terms of the [GNU General Public License v3.0](LICENSE) or (at your option) any later version. It is distributed in the hope that it will be useful, but without any warranty.
+
+PasteJar installs updates with [Sparkle](https://sparkle-project.org), released under the MIT license.
